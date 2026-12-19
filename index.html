@@ -149,6 +149,7 @@
         .badge-test { background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; }
         .badge-offline { background: #422006; color: #fde68a; border: 1px solid #f59e0b; }
         .badge-standalone { background: #172554; color: #bfdbfe; border: 1px solid #60a5fa; }
+        .badge-community { background: #4c1d95; color: #ede9fe; border: 1px solid #a78bfa; }
 
         .board-wrapper {
             display: grid;
@@ -200,7 +201,6 @@
         .hl-move::after { content: ''; position: absolute; inset: 0; background: rgba(139, 69, 19, 0.78); box-shadow: inset 0 0 0 2px #d2691e; pointer-events: none; z-index: 1; }
         .hl-attack::after { content: ''; position: absolute; inset: 0; background: rgba(220, 38, 38, 0.78); box-shadow: inset 0 0 0 2px #fca5a5; pointer-events: none; z-index: 1; }
         .hl-defense::after { content: ''; position: absolute; inset: 0; background: rgba(22, 163, 74, 0.68); box-shadow: inset 0 0 0 2px #4ade80; pointer-events: none; z-index: 1; }
-        .hl-defense-move::after { content: ''; position: absolute; inset: 0; background: rgba(139, 69, 19, 0.78); box-shadow: inset 0 0 0 2px #d2691e; pointer-events: none; z-index: 1; }
         .hl-selected { box-shadow: inset 0 0 0 3px #facc15 !important; filter: brightness(1.18); z-index: 3; }
         .hl-last-move { outline: 2px dashed rgba(250, 204, 21, 0.6); outline-offset: -3px; }
 
@@ -270,26 +270,12 @@
         .piece-icon { font-size: clamp(11px, 1.8vw, 17px); line-height: 1; }
         .piece-name { font-size: clamp(8px, 1.2vw, 11px); line-height: 1.1; margin-top: 1px; white-space: nowrap; }
 
-        .legend {
-            width: 100%;
-            max-width: 620px;
-            margin-top: 10px;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 8px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-        @media (max-width: 540px) { .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        .legend-item { display: flex; align-items: center; gap: 8px; background: rgba(28, 25, 23, 0.9); border: 1px solid #292524; border-radius: 10px; padding: 8px; }
-        .swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; }
-
         .sidebar { display: flex; flex-direction: column; gap: 14px; }
         .card { background: rgba(28, 25, 23, 0.92); border: 1px solid rgba(180, 83, 9, 0.35); border-radius: 16px; padding: 14px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
         .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 900; color: #fbbf24; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12px; }
         .field label { font-weight: 700; color: #d6d3d1; }
-        input[type="text"], select {
+        input[type="text"], select, textarea {
             width: 100%;
             background: #0c0a09;
             color: #f5f5f4;
@@ -299,11 +285,34 @@
             font-size: 12px;
             font-weight: 700;
             outline: none;
+            font-family: inherit;
         }
-        input[type="text"]:focus, select:focus { border-color: #f59e0b; }
+        input[type="text"]:focus, select:focus, textarea:focus { border-color: #f59e0b; }
 
-        .mode-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: #0c0a09; padding: 6px; border-radius: 12px; border: 1px solid #292524; margin-bottom: 10px; }
+        .mode-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; background: #0c0a09; padding: 6px; border-radius: 12px; border: 1px solid #292524; margin-bottom: 10px; }
+        @media (max-width: 680px) { .mode-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
         .mode-tabs .btn { padding: 7px 4px; font-size: 11px; }
+
+        .badge-mission { background: #1e3a8a; color: #dbeafe; border: 1px solid #60a5fa; }
+        .mission-sec-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+        .mission-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; max-height: 220px; overflow-y: auto; padding: 6px; background: #0c0a09; border: 1px solid #292524; border-radius: 10px; }
+        .mission-num-btn {
+            padding: 7px 2px; border-radius: 8px; border: 1px solid #44403c;
+            background: #1c1917; color: #e7e5e4; font-size: 11px; font-weight: 800; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 1px;
+        }
+        .mission-num-btn:hover { border-color: #f59e0b; }
+        .mission-num-btn.active { background: #d97706; color: #1c1917; border-color: #fde68a; }
+        .mission-num-btn.done { background: #064e3b; color: #a7f3d0; border-color: #10b981; }
+        .mission-num-btn.done.active { background: #10b981; color: #022c22; border-color: #d1fae5; }
+        .mission-card-info {
+            background: #0c0a09; border: 1px solid rgba(56, 189, 248, 0.45);
+            border-radius: 12px; padding: 10px; font-size: 12px; line-height: 1.55; color: #e7e5e4;
+        }
+        .mission-card-info strong { color: #fbbf24; }
+        .mission-tip { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(217, 119, 6, 0.14); border: 1px solid rgba(245, 158, 11, 0.35); color: #fde68a; font-size: 11px; font-weight: 700; }
+        .mission-progress-bar { width: 100%; height: 8px; background: #292524; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+        .mission-progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #fbbf24); width: 0%; transition: width 0.25s ease; }
 
         .panel { display: none; flex-direction: column; gap: 8px; font-size: 12px; }
         .panel.show { display: flex; }
@@ -334,7 +343,7 @@
             display: flex;
             flex-direction: column;
             gap: 6px;
-            max-height: 185px;
+            max-height: 230px;
             overflow-y: auto;
             background: #0c0a09;
             border: 1px solid #292524;
@@ -355,6 +364,54 @@
         .room-sub { font-size: 10px; color: #a8a29e; }
         .room-full { color: #fca5a5; border-color: #991b1b; }
 
+        .challenge-card {
+            background: #1c1917;
+            border: 1px solid rgba(167, 139, 250, 0.35);
+            border-radius: 11px;
+            padding: 9px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .challenge-card.active {
+            border-color: #fbbf24;
+            box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.45);
+        }
+        .challenge-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+        .challenge-name { font-weight: 900; color: #fde68a; font-size: 12px; }
+        .challenge-author { font-size: 10px; color: #c4b5fd; font-weight: 700; }
+        .challenge-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10px; color: #a8a29e; }
+        .star-row { display: flex; gap: 4px; align-items: center; }
+        .star-btn {
+            background: #0c0a09;
+            border: 1px solid #44403c;
+            border-radius: 7px;
+            padding: 4px 7px;
+            font-size: 13px;
+            cursor: pointer;
+            color: #78716c;
+        }
+        .star-btn.active { color: #fbbf24; border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+        .comments-box {
+            max-height: 145px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            background: #0c0a09;
+            border: 1px solid #292524;
+            border-radius: 9px;
+            padding: 7px;
+        }
+        .comment-item {
+            background: #1c1917;
+            border: 1px solid #292524;
+            border-radius: 7px;
+            padding: 6px 8px;
+            font-size: 11px;
+        }
+        .comment-meta { display: flex; justify-content: space-between; color: #a8a29e; font-size: 10px; margin-bottom: 2px; }
+
         .overrides-box { background: #0c0a09; border: 1px solid #292524; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
         .overrides-box label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #e7e5e4; }
         .inspector-box { background: #0c0a09; border: 1px solid rgba(168, 85, 247, 0.45); border-radius: 12px; padding: 10px; font-size: 11px; color: #d6d3d1; line-height: 1.5; }
@@ -374,7 +431,6 @@
         .auth-note { background: #0c0a09; border: 1px solid #292524; border-radius: 10px; padding: 8px 10px; font-size: 11px; color: #d6d3d1; margin-bottom: 10px; }
         .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1c1917; color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.65); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 60; }
 
-        /* Nested Accordion / Menu System */
         .menu-group { border: 1px solid rgba(180, 83, 9, 0.35); border-radius: 12px; background: rgba(12, 10, 9, 0.72); margin-bottom: 8px; overflow: hidden; }
         .menu-group:last-child { margin-bottom: 0; }
         .menu-trigger {
@@ -398,7 +454,6 @@
         .sub-menu-body { display: none; padding: 8px; border-top: 1px solid #292524; flex-direction: column; gap: 6px; }
         .sub-menu-group.open > .sub-menu-body { display: flex; }
 
-        /* Board-side quick dead-pieces rail & popover */
         .board-stage { position: relative; width: 100%; max-width: 620px; }
         .player-rail {
             display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -449,10 +504,16 @@
     <header>
         <div class="header-inner">
             <div class="brand">
-                <div class="brand-logo">ق</div>
+                <div class="brand-logo" aria-label="شعار لعبة قسورة">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2l3 5 5-2-2 6H6L4 5l5 2 3-5z" fill="#1c1917"/>
+                        <path d="M6 14h12l-1 6H7l-1-6z" fill="#1c1917"/>
+                        <path d="M9 17h6" stroke="#fde68a" stroke-width="1.6"/>
+                    </svg>
+                </div>
                 <div>
                     <h1>لعبة قسورة</h1>
-                    <p>لوح 10×10 • Qaswara (الطليعة &amp; Game Mode)</p>
+                    <p>لوح 10×10 • Qaswara</p>
                 </div>
             </div>
             <div class="header-actions">
@@ -482,6 +543,8 @@
                     <span id="offline-badge" class="badge badge-offline">📡 أوفلاين</span>
                     <span id="standalone-badge" class="badge badge-standalone">📱 مثبت</span>
                     <span id="test-badge" class="badge badge-test">🧪 وضع الاختبار</span>
+                    <span id="mission-badge" class="badge badge-mission">🗺️ مهمة</span>
+                    <span id="community-badge" class="badge badge-community">⚔️ تحدي لاعب</span>
                 </div>
             </div>
 
@@ -489,7 +552,9 @@
                 <button id="tab-pvp" class="btn btn-active-tab">محلي</button>
                 <button id="tab-pve" class="btn btn-ghost">ضد البوت 🤖</button>
                 <button id="tab-online" class="btn btn-ghost">ضد لاعب 🌐</button>
-                <button id="tab-test" class="btn btn-ghost">وضع الاختبار 🧪</button>
+                <button id="tab-missions" class="btn btn-ghost">المهمات 🎯</button>
+                <button id="tab-community" class="btn btn-ghost">تحديات اللاعبين ⚔️</button>
+                <button id="tab-test" class="btn btn-ghost">الاختبار 🧪</button>
             </div>
 
             <div class="board-stage">
@@ -532,13 +597,148 @@
                     </div>
                 </div>
             </div>
-
-
         </section>
 
         <aside class="sidebar">
             <div class="card">
                 <h2>🎮 إعدادات الطور الحالي</h2>
+
+                <div id="panel-community" class="panel">
+                    <div class="menu-group open">
+                        <button type="button" class="menu-trigger" data-menu-toggle>
+                            <span>🏗️ صانع اللوحات ونشر التحدي</span>
+                            <span class="menu-arrow">◀</span>
+                        </button>
+                        <div class="menu-body">
+                            <div class="field" style="margin:0;">
+                                <label for="ch-title-input">اسم اللوحة / التحدي:</label>
+                                <input id="ch-title-input" type="text" maxlength="45" placeholder="مثال: قلعة الكمائن الذهبية">
+                            </div>
+                            <div class="field" style="margin:0;">
+                                <label for="ch-desc-input">وصف مختصر (اختياري):</label>
+                                <input id="ch-desc-input" type="text" maxlength="100" placeholder="فكرة اللوحة أو نصيحة للخصم">
+                            </div>
+                            <div class="row-3">
+                                <button id="ch-tool-move" class="btn btn-active-tool">تحريك</button>
+                                <button id="ch-tool-place" class="btn btn-ghost">إضافة</button>
+                                <button id="ch-tool-delete" class="btn btn-ghost">حذف 🗑️</button>
+                            </div>
+                            <div class="row-2">
+                                <select id="ch-piece-type">
+                                    <option value="leader">👑 القائد</option>
+                                    <option value="warrior">⭐ المحارب</option>
+                                    <option value="vanguard" selected>🚩 الطليعة</option>
+                                    <option value="infiltrator">🥷 المتسلل</option>
+                                    <option value="archer">🏹 القوس</option>
+                                    <option value="defender">🛡️ المدافع</option>
+                                    <option value="sword">⚔️ السيف</option>
+                                    <option value="spear">🔱 الرمح</option>
+                                    <option value="swordsman">🗡️ السياف</option>
+                                    <option value="knight">♞ الفارس</option>
+                                </select>
+                                <select id="ch-piece-team">
+                                    <option value="1" selected>الخصم (فريق 1)</option>
+                                    <option value="0">فريقك (فريق 0)</option>
+                                </select>
+                            </div>
+                            <div class="row-2">
+                                <button id="ch-clear-btn" class="btn btn-ghost">تفريغ اللوحة</button>
+                                <button id="ch-reset-btn" class="btn btn-ghost">الترتيب الأساسي</button>
+                            </div>
+                            <button id="ch-publish-btn" class="btn btn-emerald" style="width:100%;">🚀 نشر التحدي باسمي</button>
+                        </div>
+                    </div>
+
+                    <div class="menu-group open">
+                        <button type="button" class="menu-trigger" data-menu-toggle>
+                            <span>🌍 تحديات اللاعبين المنشورة (<span id="ch-count-badge">0</span>)</span>
+                            <span class="menu-arrow">◀</span>
+                        </button>
+                        <div class="menu-body">
+                            <div class="row-2">
+                                <input id="ch-search-input" type="text" placeholder="ابحث باسم اللوحة أو الناشر...">
+                                <button id="ch-refresh-btn" class="btn btn-ghost">↻ تحديث</button>
+                            </div>
+                            <div id="ch-list" class="rooms-list">
+                                <div class="room-sub" style="text-align:center;padding:8px;">جاري تحميل التحديات...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="menu-group open" id="ch-detail-group">
+                        <button type="button" class="menu-trigger" data-menu-toggle>
+                            <span>📌 تفاصيل التحدي والتقييم والتعليقات</span>
+                            <span class="menu-arrow">◀</span>
+                        </button>
+                        <div class="menu-body">
+                            <div id="ch-detail-box" class="inspector-box">
+                                اختر تحدياً من القائمة لعرض اسم الناشر، تقييمه، والتحدي.
+                            </div>
+                            <div class="row-2">
+                                <button id="ch-play-btn" class="btn btn-amber" disabled>⚔️ تحدّ هذه اللوحة</button>
+                                <button id="ch-load-builder-btn" class="btn btn-ghost" disabled>🛠️ نسخ للصانع</button>
+                            </div>
+                            <div class="field" style="margin:4px 0 0;">
+                                <label>تقييمك للوحة:</label>
+                                <div id="ch-rating-stars" class="star-row">
+                                    <button type="button" class="star-btn" data-star="1">★</button>
+                                    <button type="button" class="star-btn" data-star="2">★</button>
+                                    <button type="button" class="star-btn" data-star="3">★</button>
+                                    <button type="button" class="star-btn" data-star="4">★</button>
+                                    <button type="button" class="star-btn" data-star="5">★</button>
+                                    <span id="ch-rating-summary" style="font-size:11px;color:#fde68a;margin-right:auto;">0.0 (0)</span>
+                                </div>
+                            </div>
+                            <div class="field" style="margin:0;">
+                                <label for="ch-comment-input">أضف تعليقاً:</label>
+                                <div class="row-2" style="grid-template-columns:1fr auto;">
+                                    <input id="ch-comment-input" type="text" maxlength="160" placeholder="اكتب رأيك في التحدي...">
+                                    <button id="ch-comment-btn" class="btn btn-purple" disabled>إرسال</button>
+                                </div>
+                            </div>
+                            <div id="ch-comments-list" class="comments-box">
+                                <div class="room-sub" style="text-align:center;">لا توجد تعليقات بعد.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-missions" class="panel">
+                    <div class="menu-group open">
+                        <button type="button" class="menu-trigger" data-menu-toggle>
+                            <span>🗺️ التقدم والأقسام (100 مرحلة)</span>
+                            <span class="menu-arrow">◀</span>
+                        </button>
+                        <div class="menu-body">
+                            <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;">
+                                <span style="color:#fde68a;">الإنجاز الكلي</span>
+                                <span id="mission-progress-text" style="color:#34d399;">0 / 100</span>
+                            </div>
+                            <div class="mission-progress-bar"><div id="mission-progress-fill" class="mission-progress-fill"></div></div>
+                            <div class="mission-sec-tabs" id="mission-section-tabs" style="margin-top:6px;">
+                                <button type="button" class="btn btn-active-tab" data-msec="basics">1. الأساسيات (1-25)</button>
+                                <button type="button" class="btn btn-ghost" data-msec="tactics">2. التكتيك (26-50)</button>
+                                <button type="button" class="btn btn-ghost" data-msec="promo">3. الترقية والدفاع (51-75)</button>
+                                <button type="button" class="btn btn-ghost" data-msec="challenges">4. التحديات الصعبة (76-100)</button>
+                            </div>
+                            <div id="mission-grid" class="mission-grid"></div>
+                            <button type="button" id="mission-open-endless-btn" class="btn btn-purple" style="width:100%;margin-top:6px;">♾️ المرحلة المفتوحة (تحديات عشوائية خارقة)</button>
+                        </div>
+                    </div>
+
+                    <div class="mission-card-info" id="mission-info-box">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <strong id="mission-title">المرحلة 1</strong>
+                            <span id="mission-diff-chip" class="online-count-chip" style="font-size:10px;">سهل</span>
+                        </div>
+                        <div id="mission-desc" style="color:#d6d3d1;">اختر مرحلة للبدء.</div>
+                        <div id="mission-tip" class="mission-tip">💡 تلميح: ---</div>
+                        <div class="row-2" style="margin-top:8px;">
+                            <button id="mission-retry-btn" class="btn btn-ghost">🔄 إعادة المرحلة</button>
+                            <button id="mission-next-btn" class="btn btn-emerald">⏭️ المرحلة التالية</button>
+                        </div>
+                    </div>
+                </div>
 
                 <div id="panel-pve" class="panel">
                     <div class="menu-group open">
@@ -805,6 +1005,7 @@
         <h2 id="victory-title" style="margin:0 0 8px;color:#fbbf24;font-size:22px;justify-content:center;">انتهت اللعبة!</h2>
         <p id="victory-desc" style="margin:0 0 16px;color:#d6d3d1;font-size:14px;">تم أسر القائد.</p>
         <button id="play-again-btn" class="btn btn-amber" style="width:100%;padding:12px;">جولة جديدة</button>
+        <button id="victory-next-mission-btn" class="btn btn-emerald" style="width:100%;padding:12px;margin-top:8px;display:none;">⏭️ الانتقال للمرحلة التالية</button>
     </div>
 </div>
 
@@ -944,6 +1145,10 @@
         toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
     }
 
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
     let deferredInstallPrompt = null;
     let manifestBlobUrl = null;
     let swBlobUrl = null;
@@ -969,10 +1174,20 @@
         ctx.fillStyle = grad;
         ctx.fill();
         ctx.fillStyle = '#1c1917';
-        ctx.font = `900 ${Math.round(size * 0.54)}px system-ui, -apple-system, Tahoma, Arial, sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('ق', size / 2, size * 0.54);
+        ctx.beginPath();
+        const s = size / 24;
+        ctx.moveTo(12 * s, 4 * s);
+        ctx.lineTo(15.2 * s, 9.2 * s);
+        ctx.lineTo(19.8 * s, 7.2 * s);
+        ctx.lineTo(17.8 * s, 13.5 * s);
+        ctx.lineTo(6.2 * s, 13.5 * s);
+        ctx.lineTo(4.2 * s, 7.2 * s);
+        ctx.lineTo(8.8 * s, 9.2 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(6.5 * s, 14.8 * s, 11 * s, 4.8 * s, 1.5 * s);
+        ctx.fill();
         return canvas.toDataURL('image/png');
     }
 
@@ -1435,19 +1650,14 @@
         if (!api || !api.GoogleAuthProvider) {
             return toast('Google (auth/not-initialized): تعذّر تهيئة Firebase Auth');
         }
-
         const provider = new api.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-
         const isMobileOrStandalone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || isStandaloneMode();
-
         const formatGoogleError = (err, fallbackCode) => {
             const code = (err && err.code) ? err.code : fallbackCode;
             const msg = (err && err.message) ? err.message : 'خطأ غير معروف';
-            console.error('[GoogleSignIn Error]', code, msg, err);
             return `Google (${code}): ${msg}`;
         };
-
         if (!isMobileOrStandalone && api.signInWithPopup) {
             try {
                 const cred = await api.signInWithPopup(api.auth, provider);
@@ -1457,15 +1667,12 @@
                 }
             } catch (err) {
                 const code = err && err.code ? err.code : '';
-                if (code === 'auth/popup-closed-by-user') {
-                    return toast(formatGoogleError(err, 'auth/popup-closed-by-user'));
-                }
+                if (code === 'auth/popup-closed-by-user') return toast(formatGoogleError(err, 'auth/popup-closed-by-user'));
                 if (code !== 'auth/popup-blocked' && code !== 'auth/operation-not-supported-in-this-environment') {
                     return toast(formatGoogleError(err, 'auth/popup-failed'));
                 }
             }
         }
-
         if (api.signInWithRedirect) {
             try {
                 toast('جاري التحويل إلى صفحة Google...');
@@ -1475,7 +1682,6 @@
                 return toast(formatGoogleError(err, 'auth/redirect-failed'));
             }
         }
-
         toast('Google (auth/unavailable): تعذّر فتح Google Sign-In');
     }
 
@@ -1527,15 +1733,37 @@
     function showVictoryModalForTeam(winnerTeam, winnerLabel) {
         const titleEl = document.getElementById('victory-title');
         const descEl = document.getElementById('victory-desc');
+        const nextBtn = document.getElementById('victory-next-mission-btn');
         if (state.mode === 'online' && state.roomCode) {
             const iWon = winnerTeam === state.onlineRole;
             titleEl.textContent = iWon ? '🏆 انتصرت أنت!' : '💔 لقد خسرت!';
             descEl.textContent = iWon ? 'أنت الفائز في هذه المباراة — تم أسر قائد الخصم.' : 'خسرت هذه الجولة — تم أسر قائدك.';
+            if (nextBtn) nextBtn.style.display = 'none';
+        } else if (state.mode === 'missions') {
+            const iWon = winnerTeam === 0;
+            if (iWon) {
+                markMissionCompleted(state.currentMissionId);
+                titleEl.textContent = `🏆 أتممت المرحلة ${state.currentMissionId}!`;
+                descEl.textContent = 'أحسنت! تم أسر قائد الخصم وحفظ إنجازك.';
+                if (nextBtn) { nextBtn.style.display = 'block'; nextBtn.textContent = state.currentMissionId === 'endless' ? '🎲 مهمة عشوائية خارقة جديدة' : '⏭️ الانتقال للمرحلة التالية'; }
+            } else {
+                titleEl.textContent = `💔 فشلت المرحلة ${state.currentMissionId}`;
+                descEl.textContent = 'حاول مرة أخرى واستفد من تلميح المرحلة.';
+                if (nextBtn) nextBtn.style.display = 'none';
+            }
+        } else if (state.mode === 'community') {
+            const iWon = winnerTeam === state.humanTeam;
+            const ch = getSelectedChallenge();
+            titleEl.textContent = iWon ? `🏆 فزت بتحدي "${ch ? ch.title : 'اللاعب'}"!` : '💔 خسرت التحدي!';
+            descEl.textContent = iWon ? 'تم أسر قائد اللوحة. لا تنسَ تقييم اللوحة والتعليق!' : 'تم أسر قائدك. يمكنك إعادة المحاولة أو التعليق على اللوحة.';
+            if (nextBtn) nextBtn.style.display = 'none';
         } else if (state.mode === 'pve') {
+            if (nextBtn) nextBtn.style.display = 'none';
             const iWon = winnerTeam === state.humanTeam;
             titleEl.textContent = iWon ? '🏆 انتصرت!' : '💔 خسر فريقك!';
             descEl.textContent = iWon ? 'تم أسر قائد البوت.' : 'تم أسر قائدك.';
         } else {
+            if (nextBtn) nextBtn.style.display = 'none';
             titleEl.textContent = `فاز ${winnerLabel || teamName(winnerTeam)}!`;
             descEl.textContent = 'تم أسر قائد الخصم.';
         }
@@ -1667,12 +1895,16 @@
         board: [], turn: 0, selected: null, actions: [], lastMove: null, inspected: null,
         captured: [[], []], logs: [], gameOver: false, mode: 'pvp', botDiff: 'medium',
         humanTeam: 0, botThinking: false, testTool: 'play',
+        communityTool: 'place', activeChallengeId: null, playingChallengeId: null,
         overrides: { freeTurns: false, freeMove: false, freeCapture: false, instantCapture: false },
         roomCode: null, roomVisibility: 'public', onlineRole: 0, onlineConnected: false,
         usingLocalLobby: true, publicRooms: [], onlineCount: 1, winnerTeam: null, matchRecorded: false,
         showThreatIndicators: false,
         threatConsent: { enabled: false, requestedBy: null, status: 'none' },
-        teamColors: ['gold', 'navy']
+        teamColors: ['gold', 'navy'],
+        currentMissionId: 1,
+        missionSection: 'basics',
+        completedMissions: []
     };
 
     const TEAM_COLOR_PALETTE = {
@@ -1720,9 +1952,7 @@
                     const colorKey = btn.getAttribute('data-color');
                     if (!TEAM_COLOR_PALETTE[colorKey]) return;
                     const other = t === 0 ? 1 : 0;
-                    if (state.teamColors[other] === colorKey) {
-                        state.teamColors[other] = state.teamColors[t];
-                    }
+                    if (state.teamColors[other] === colorKey) state.teamColors[other] = state.teamColors[t];
                     state.teamColors[t] = colorKey;
                     writeLocalJson(TEAM_COLORS_STORAGE_KEY, state.teamColors);
                     renderColorPickers();
@@ -1737,20 +1967,340 @@
     let firestoreApi = null;
     let roomUnsub = null;
     let roomsUnsub = null;
+    let challengesUnsub = null;
     let presenceUnsub = null;
     let heartbeatTimer = null;
 
     const LOCAL_ROOMS_KEY = 'qaswara_local_rooms_v1';
     const LOCAL_PRESENCE_KEY = 'qaswara_local_presence_v1';
     const ACTIVE_SESSION_KEY = 'qaswara_active_session_v1';
+    const COMMUNITY_CHALLENGES_KEY = 'qaswara_community_challenges_v1';
     const ROOM_TTL_MS = 3600000;
     const lobbyChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('qaswara_lobby_v1') : null;
+
+    let communityChallenges = [];
 
     function readLocalJson(key, fallback) {
         try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (e) { return fallback; }
     }
     function writeLocalJson(key, val) {
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function seedStarterChallenges() {
+        const existing = readLocalJson(COMMUNITY_CHALLENGES_KEY, null);
+        if (Array.isArray(existing) && existing.length) return existing;
+        const b1 = emptyBoard();
+        b1[8][4] = { type: 'leader', team: 0, promoted: false, hasMoved: true };
+        b1[7][4] = { type: 'defender', team: 0, promoted: false, hasMoved: true };
+        b1[6][3] = { type: 'knight', team: 0, promoted: true, hasMoved: true };
+        b1[1][5] = { type: 'leader', team: 1, promoted: false, hasMoved: true };
+        b1[2][5] = { type: 'defender', team: 1, promoted: false, hasMoved: true };
+        b1[2][4] = { type: 'archer', team: 1, promoted: false, hasMoved: true };
+        b1[2][6] = { type: 'vanguard', team: 1, promoted: false, hasMoved: true };
+
+        const starter = [{
+            id: 'CH-SEED-1',
+            title: 'حصن الأقواس الملكي',
+            description: 'تحدٍ افتتاحي صممه فريق قسورة لاختراق دفاعات القائد.',
+            authorName: 'قسورة',
+            authorId: 'Q-1000',
+            boardJson: JSON.stringify(b1),
+            createdAt: Date.now() - 3600000,
+            ratings: { 'Q-1000': 5 },
+            comments: [{ id: 'c1', authorName: 'قسورة', authorId: 'Q-1000', text: 'جرّب القفز بالمتسلل أو كسر الجدار!', createdAt: Date.now() - 3500000 }]
+        }];
+        writeLocalJson(COMMUNITY_CHALLENGES_KEY, starter);
+        return starter;
+    }
+
+    function getChallengeAvgRating(ch) {
+        const r = ch && ch.ratings ? Object.values(ch.ratings).map(Number).filter(n => n >= 1 && n <= 5) : [];
+        if (!r.length) return { avg: 0, count: 0 };
+        const sum = r.reduce((a, b) => a + b, 0);
+        return { avg: sum / r.length, count: r.length };
+    }
+
+    function getSelectedChallenge() {
+        return communityChallenges.find(c => c.id === state.activeChallengeId) || null;
+    }
+
+    function countBoardPieces(boardArr) {
+        let n = 0;
+        for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) if (boardArr && boardArr[r] && boardArr[r][c]) n++;
+        return n;
+    }
+
+    function renderChallengesList() {
+        const listEl = document.getElementById('ch-list');
+        const countEl = document.getElementById('ch-count-badge');
+        const q = (document.getElementById('ch-search-input')?.value || '').trim().toLowerCase();
+        const filtered = communityChallenges.filter(c => {
+            if (!q) return true;
+            return (c.title || '').toLowerCase().includes(q) || (c.authorName || '').toLowerCase().includes(q) || (c.authorId || '').toLowerCase().includes(q);
+        });
+        if (countEl) countEl.textContent = String(communityChallenges.length);
+        if (!listEl) return;
+        if (!filtered.length) {
+            listEl.innerHTML = '<div class="room-sub" style="text-align:center;padding:8px;">لا توجد تحديات مطابقة.</div>';
+            return;
+        }
+        listEl.innerHTML = filtered.map(c => {
+            const { avg, count } = getChallengeAvgRating(c);
+            const commentsCount = Array.isArray(c.comments) ? c.comments.length : 0;
+            const piecesCount = countBoardPieces(c.boardJson ? JSON.parse(c.boardJson) : c.board);
+            const activeCls = c.id === state.activeChallengeId ? ' active' : '';
+            return `
+                <div class="challenge-card${activeCls}" data-ch-id="${escapeHtml(c.id)}">
+                    <div class="challenge-header">
+                        <div>
+                            <div class="challenge-name">${escapeHtml(c.title || 'لوحة بدون اسم')}</div>
+                            <div class="challenge-author">الناشر: ${escapeHtml(c.authorName || c.authorId || 'لاعب')}</div>
+                        </div>
+                        <button type="button" class="btn btn-amber" style="padding:4px 8px;font-size:11px;" data-ch-play="${escapeHtml(c.id)}">تحدّ</button>
+                    </div>
+                    <div class="challenge-meta">
+                        <span>★ ${count ? avg.toFixed(1) : '—'} (${count})</span>
+                        <span>💬 ${commentsCount}</span>
+                        <span>♟️ ${piecesCount} قطعة</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        listEl.querySelectorAll('[data-ch-id]').forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target && e.target.closest('[data-ch-play]')) return;
+                selectChallenge(card.getAttribute('data-ch-id'));
+            });
+        });
+        listEl.querySelectorAll('[data-ch-play]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                playChallengeById(btn.getAttribute('data-ch-play'));
+            });
+        });
+    }
+
+    function selectChallenge(id) {
+        state.activeChallengeId = id;
+        const ch = getSelectedChallenge();
+        const detailEl = document.getElementById('ch-detail-box');
+        const playBtn = document.getElementById('ch-play-btn');
+        const loadBtn = document.getElementById('ch-load-builder-btn');
+        const commentBtn = document.getElementById('ch-comment-btn');
+        const commentsEl = document.getElementById('ch-comments-list');
+        const summaryEl = document.getElementById('ch-rating-summary');
+
+        if (!ch) {
+            if (detailEl) detailEl.textContent = 'اختر تحدياً من القائمة لعرض اسم الناشر، تقييمه، والتحدي.';
+            if (playBtn) playBtn.disabled = true;
+            if (loadBtn) loadBtn.disabled = true;
+            if (commentBtn) commentBtn.disabled = true;
+            if (commentsEl) commentsEl.innerHTML = '<div class="room-sub" style="text-align:center;">لا توجد تعليقات بعد.</div>';
+            renderChallengesList();
+            return;
+        }
+
+        const { avg, count } = getChallengeAvgRating(ch);
+        const myRating = (ch.ratings && ch.ratings[playerId]) ? Number(ch.ratings[playerId]) : 0;
+        if (detailEl) {
+            detailEl.innerHTML = `
+                <div>اسم اللوحة: <strong style="color:#fde68a;">${escapeHtml(ch.title)}</strong></div>
+                <div>اسم الناشر: <strong style="color:#c4b5fd;">${escapeHtml(ch.authorName || ch.authorId || 'لاعب')}</strong> <span style="color:#a8a29e;">(${escapeHtml(ch.authorId || '')})</span></div>
+                ${ch.description ? `<div style="margin-top:4px;color:#e7e5e4;">${escapeHtml(ch.description)}</div>` : ''}
+            `;
+        }
+        if (playBtn) playBtn.disabled = false;
+        if (loadBtn) loadBtn.disabled = false;
+        if (commentBtn) commentBtn.disabled = false;
+        if (summaryEl) summaryEl.textContent = `${count ? avg.toFixed(1) : '0.0'} (${count})`;
+
+        document.querySelectorAll('#ch-rating-stars .star-btn').forEach(btn => {
+            const s = Number(btn.getAttribute('data-star'));
+            btn.classList.toggle('active', s <= myRating);
+        });
+
+        const comments = Array.isArray(ch.comments) ? ch.comments : [];
+        if (commentsEl) {
+            commentsEl.innerHTML = comments.length
+                ? comments.slice().reverse().map(cm => `
+                    <div class="comment-item">
+                        <div class="comment-meta">
+                            <strong style="color:#fde68a;">${escapeHtml(cm.authorName || cm.authorId || 'لاعب')}</strong>
+                            <span>${new Date(cm.createdAt || Date.now()).toLocaleDateString('ar')}</span>
+                        </div>
+                        <div>${escapeHtml(cm.text || '')}</div>
+                    </div>
+                `).join('')
+                : '<div class="room-sub" style="text-align:center;">لا توجد تعليقات بعد.</div>';
+        }
+        renderChallengesList();
+    }
+
+    async function persistChallengeRecord(ch) {
+        writeLocalJson(COMMUNITY_CHALLENGES_KEY, communityChallenges);
+        if (lobbyChannel) lobbyChannel.postMessage({ type: 'challenges_update' });
+        if (firestoreApi && ch && ch.id) {
+            try {
+                const { db, appId, doc, setDoc } = firestoreApi;
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'challenges', ch.id), ch, { merge: true });
+            } catch (e) {}
+        }
+    }
+
+    async function publishCurrentBoardAsChallenge() {
+        const title = (document.getElementById('ch-title-input')?.value || '').trim();
+        if (!title) return toast('اكتب اسماً للوحة قبل النشر');
+        let hasLeader0 = false, hasLeader1 = false, total = 0;
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 10; c++) {
+                const p = state.board[r][c];
+                if (!p) continue;
+                total++;
+                if (p.type === 'leader' && p.team === 0) hasLeader0 = true;
+                if (p.type === 'leader' && p.team === 1) hasLeader1 = true;
+            }
+        }
+        if (total < 2) return toast('أضف قطعتين على الأقل على اللوحة');
+        if (!hasLeader0 || !hasLeader1) return toast('يجب وجود قائد (👑) لكل فريق على اللوحة');
+
+        const desc = (document.getElementById('ch-desc-input')?.value || '').trim();
+        const ch = {
+            id: 'CH-' + Date.now().toString(36).toUpperCase() + '-' + Math.floor(100 + Math.random() * 900),
+            title,
+            description: desc,
+            authorName: myDisplayName(),
+            authorId: playerId,
+            boardJson: JSON.stringify(state.board),
+            createdAt: Date.now(),
+            ratings: {},
+            comments: []
+        };
+        communityChallenges.unshift(ch);
+        await persistChallengeRecord(ch);
+        state.activeChallengeId = ch.id;
+        document.getElementById('ch-title-input').value = '';
+        document.getElementById('ch-desc-input').value = '';
+        selectChallenge(ch.id);
+        toast(`تم نشر التحدي "${title}"!`);
+    }
+
+    function playChallengeById(id) {
+        const ch = communityChallenges.find(c => c.id === id);
+        if (!ch) return toast('التحدي غير موجود');
+        let boardCopy;
+        try { boardCopy = JSON.parse(ch.boardJson); } catch (e) { boardCopy = startingBoard(); }
+        state.mode = 'community';
+        state.activeChallengeId = ch.id;
+        state.playingChallengeId = ch.id;
+        state.communityTool = 'play';
+        state.humanTeam = 0;
+        state.botDiff = 'hard';
+        state.board = boardCopy;
+        state.turn = 0;
+        state.selected = null;
+        state.actions = [];
+        state.lastMove = null;
+        state.gameOver = false;
+        state.winnerTeam = null;
+        state.matchRecorded = false;
+        state.captured = [[], []];
+        state.logs = [`⚔️ تحدي "${ch.title}" للناشر ${ch.authorName || ch.authorId}`];
+        document.getElementById('victory-modal').classList.remove('show');
+        syncModeTabsUi();
+        selectChallenge(ch.id);
+        renderLogs();
+        renderAll();
+        toast(`بدأ تحدي: ${ch.title}`);
+    }
+
+    function copyChallengeToBuilder() {
+        const ch = getSelectedChallenge();
+        if (!ch) return;
+        try { state.board = JSON.parse(ch.boardJson); } catch (e) {}
+        state.communityTool = 'place';
+        state.selected = null;
+        state.actions = [];
+        state.gameOver = false;
+        document.getElementById('ch-title-input').value = ch.title + ' (نسخة)';
+        syncCommunityToolButtons();
+        renderAll();
+        toast('تم نسخ اللوحة إلى الصانع للتعديل والنشر');
+    }
+
+    async function rateSelectedChallenge(stars) {
+        const ch = getSelectedChallenge();
+        if (!ch) return;
+        ch.ratings = ch.ratings || {};
+        ch.ratings[playerId] = stars;
+        await persistChallengeRecord(ch);
+        selectChallenge(ch.id);
+        toast(`تم تقييم اللوحة بـ ${stars} نجوم`);
+    }
+
+    async function addCommentToSelectedChallenge() {
+        const ch = getSelectedChallenge();
+        if (!ch) return;
+        const input = document.getElementById('ch-comment-input');
+        const text = (input?.value || '').trim();
+        if (!text) return toast('اكتب تعليقاً أولاً');
+        ch.comments = Array.isArray(ch.comments) ? ch.comments : [];
+        ch.comments.push({
+            id: 'CM-' + Date.now(),
+            authorName: myDisplayName(),
+            authorId: playerId,
+            text,
+            createdAt: Date.now()
+        });
+        input.value = '';
+        await persistChallengeRecord(ch);
+        selectChallenge(ch.id);
+        toast('تم إضافة التعليق');
+    }
+
+    function syncCommunityToolButtons() {
+        const t = state.communityTool;
+        const m = document.getElementById('ch-tool-move');
+        const p = document.getElementById('ch-tool-place');
+        const d = document.getElementById('ch-tool-delete');
+        if (m) m.className = 'btn ' + (t === 'play' ? 'btn-active-tool' : 'btn-ghost');
+        if (p) p.className = 'btn ' + (t === 'place' ? 'btn-active-tool' : 'btn-ghost');
+        if (d) d.className = 'btn ' + (t === 'delete' ? 'btn-active-tool' : 'btn-ghost');
+    }
+
+    function startChallengesListener() {
+        communityChallenges = seedStarterChallenges();
+        renderChallengesList();
+        if (state.activeChallengeId) selectChallenge(state.activeChallengeId);
+        if (firestoreApi) {
+            const { db, appId, collection, onSnapshot } = firestoreApi;
+            if (challengesUnsub) challengesUnsub();
+            challengesUnsub = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'challenges'), (snap) => {
+                const remote = [];
+                snap.forEach(d => { const data = d.data(); if (data && data.boardJson) remote.push({ id: d.id, ...data }); });
+                if (remote.length) {
+                    const map = new Map();
+                    communityChallenges.forEach(c => map.set(c.id, c));
+                    remote.forEach(c => map.set(c.id, c));
+                    communityChallenges = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    writeLocalJson(COMMUNITY_CHALLENGES_KEY, communityChallenges);
+                }
+                renderChallengesList();
+                if (state.activeChallengeId) selectChallenge(state.activeChallengeId);
+            }, () => {});
+        }
+        if (lobbyChannel) {
+            const prevHandler = lobbyChannel.onmessage;
+            lobbyChannel.onmessage = (ev) => {
+                if (prevHandler) prevHandler(ev);
+                if (ev.data && ev.data.type === 'challenges_update') {
+                    communityChallenges = readLocalJson(COMMUNITY_CHALLENGES_KEY, communityChallenges);
+                    renderChallengesList();
+                    if (state.activeChallengeId) selectChallenge(state.activeChallengeId);
+                }
+            };
+        }
     }
 
     function readActiveSession() {
@@ -1793,7 +2343,9 @@
 
     function teamName(t) {
         const p2 = (document.getElementById('p2-name')?.value || '').trim() || 'الفريق الثاني';
-        if (state.mode === 'pve') return t === state.humanTeam ? myDisplayName() : 'البوت';
+        if (state.mode === 'pve' || state.mode === 'missions' || state.mode === 'community') {
+            return t === state.humanTeam ? myDisplayName() : 'البوت';
+        }
         if (state.mode === 'online') return t === state.onlineRole ? myDisplayName() : (t === 0 ? 'المضيف' : 'الضيف');
         return t === 0 ? myDisplayName() : p2;
     }
@@ -1937,7 +2489,7 @@
                         const r2 = r + dir * 2;
                         if (inBounds(r2, c)) {
                             const homeRow = team === 0 ? 8 : 1;
-                    if (!p.hasMoved && r === homeRow && !enemyDef.has(r1 + ',' + c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
+                            if (!p.hasMoved && r === homeRow && !enemyDef.has(r1 + ',' + c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
                             else if (state.board[r2][c] && state.board[r2][c].team === enemy) res.push({ r: r2, c, kind: 'attack' });
                         }
                     } else if (state.board[r1][c].team === enemy) res.push({ r: r1, c, kind: 'attack' });
@@ -2027,12 +2579,23 @@
             state.selected = null;
             state.actions = [];
         }
-        pushLog(`🧪 حذف ${PIECE_META[removed.type].label} من ${coordLabel(r, c)}`);
+        pushLog(`حذف ${PIECE_META[removed.type].label} من ${coordLabel(r, c)}`);
         renderAll();
     }
 
     function onCellClick(r, c) {
         state.inspected = { r, c };
+        if (state.mode === 'community' && state.communityTool !== 'play') {
+            if (state.communityTool === 'delete') { removeAt(r, c); return; }
+            if (state.communityTool === 'place') {
+                const type = document.getElementById('ch-piece-type').value;
+                const team = parseInt(document.getElementById('ch-piece-team').value, 10);
+                state.board[r][c] = { type, team, promoted: type === 'swordsman' || type === 'knight', hasMoved: false };
+                pushLog(`أضاف ${PIECE_META[type].label} (فريق ${team}) في ${coordLabel(r, c)}`);
+                renderAll();
+                return;
+            }
+        }
         if (state.mode === 'test') {
             if (state.testTool === 'delete') { removeAt(r, c); return; }
             if (state.testTool === 'place') {
@@ -2052,7 +2615,7 @@
             }
         }
         if (state.gameOver || state.botThinking) return;
-        if (state.mode === 'pve' && state.turn !== state.humanTeam) return;
+        if ((state.mode === 'pve' || state.mode === 'missions' || state.mode === 'community') && state.turn !== state.humanTeam) return;
         if (state.mode === 'online') {
             if (!state.roomCode) return toast('أنشئ غرفة أو اختر غرفة من القائمة');
             if (!state.onlineConnected) return toast('بانتظار انضمام اللاعب الثاني');
@@ -2063,7 +2626,7 @@
             if (found) { executeMove(state.selected.r, state.selected.c, found); return; }
         }
         const cellPiece = state.board[r][c];
-        const canSelectAnyTeam = state.mode === 'test' && state.overrides.freeTurns;
+        const canSelectAnyTeam = (state.mode === 'test' && state.overrides.freeTurns) || (state.mode === 'community' && state.communityTool !== 'play');
         if (cellPiece && (cellPiece.team === state.turn || canSelectAnyTeam)) {
             state.selected = { r, c };
             state.actions = getLegalActions(r, c);
@@ -2101,7 +2664,8 @@
 
     function scheduleBot() {
         clearTimeout(botTimer);
-        if (state.gameOver || state.mode !== 'pve' || state.turn === state.humanTeam) {
+        const isBotMode = state.mode === 'pve' || state.mode === 'missions' || (state.mode === 'community' && state.communityTool === 'play');
+        if (state.gameOver || !isBotMode || state.turn === state.humanTeam) {
             state.botThinking = false;
             document.getElementById('bot-badge').classList.remove('show');
             return;
@@ -2111,201 +2675,26 @@
         botTimer = setTimeout(() => {
             try {
                 const botTeam = state.turn;
-                const humanTeam = botTeam === 0 ? 1 : 0;
                 const moves = allMovesFor(botTeam);
                 if (!moves.length) {
                     state.botThinking = false;
                     document.getElementById('bot-badge').classList.remove('show');
                     return;
                 }
-
-                const findLeaderPos = (team) => {
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 10; c++) {
-                            const p = state.board[r][c];
-                            if (p && p.team === team && p.type === 'leader') return { r, c };
-                        }
-                    }
-                    return null;
-                };
-
-                const getEnemyThreatsOn = (team) => {
-                    const enemy = team === 0 ? 1 : 0;
-                    const threats = [];
-                    for (const om of allMovesFor(enemy)) {
-                        const target = state.board[om.act.r][om.act.c];
-                        if (target && target.team === team) {
-                            threats.push({
-                                attacker: state.board[om.fr][om.fc],
-                                target,
-                                r: om.act.r,
-                                c: om.act.c
-                            });
-                        }
-                    }
-                    return threats;
-                };
-
-                const evaluatePosition = (team, depthWeights) => {
-                    const enemy = team === 0 ? 1 : 0;
-                    let score = evalBoard(team);
-
-                    // Promotion proximity & center control
-                    for (let r = 0; r < 10; r++) {
-                        for (let c = 0; c < 10; c++) {
-                            const p = state.board[r][c];
-                            if (!p) continue;
-                            const sign = p.team === team ? 1 : -1;
-                            if (p.type === 'sword' || p.type === 'spear') {
-                                const distToPromo = p.team === 0 ? r : (9 - r);
-                                score += sign * ((9 - distToPromo) * 2.2);
-                            }
-                            const centerDist = Math.abs(4.5 - r) + Math.abs(4.5 - c);
-                            score += sign * ((9 - centerDist) * 0.65);
-                        }
-                    }
-
-                    // Leader safety & enemy leader pressure
-                    const myLeader = findLeaderPos(team);
-                    const enemyLeader = findLeaderPos(enemy);
-                    if (!enemyLeader) score += 100000;
-                    if (!myLeader) score -= 100000;
-
-                    const enemyAttacks = allMovesFor(enemy);
-                    const myAttacks = allMovesFor(team);
-
-                    let leaderThreatCount = 0;
-                    for (const om of enemyAttacks) {
-                        const t = state.board[om.act.r][om.act.c];
-                        if (!t || t.team !== team) continue;
-                        if (t.type === 'leader') {
-                            leaderThreatCount++;
-                            score -= depthWeights.leaderThreatPenalty;
-                        } else {
-                            score -= PIECE_META[t.type].value * depthWeights.exposureFactor;
-                        }
-                    }
-                    if (leaderThreatCount > 0) score -= leaderThreatCount * depthWeights.leaderBonusPenalty;
-
-                    for (const mm of myAttacks) {
-                        const t = state.board[mm.act.r][mm.act.c];
-                        if (!t || t.team !== enemy) continue;
-                        if (t.type === 'leader') score += depthWeights.enemyLeaderPressure;
-                        else score += PIECE_META[t.type].value * 0.18;
-                    }
-
-                    return score;
-                };
-
                 const diff = state.botDiff || 'medium';
                 let chosen = moves[Math.floor(Math.random() * moves.length)];
-
-                if (diff === 'easy') {
-                    // Easy: still respects leader threats a bit (unlike blind suicide),
-                    // but makes casual/suboptimal moves so players can outplay it fairly.
-                    const scoredEasy = moves.map(m => {
-                        const src = state.board[m.fr][m.fc];
-                        const dst = state.board[m.act.r][m.act.c];
-                        state.board[m.act.r][m.act.c] = src;
-                        state.board[m.fr][m.fc] = null;
-                        let sc = (dst ? PIECE_META[dst.type].value * 0.45 : 0) + (Math.random() * 45);
-                        if (dst && dst.type === 'leader') sc += 5000;
-                        const leaderThreatNow = getEnemyThreatsOn(botTeam).some(t => t.target.type === 'leader');
-                        if (leaderThreatNow) sc -= 1200; // Basic awareness so it doesn't ignore mate-in-1 completely
-                        state.board[m.fr][m.fc] = src;
-                        state.board[m.act.r][m.act.c] = dst;
-                        return { m, sc };
-                    }).sort((a, b) => b.sc - a.sc);
-                    const pool = scoredEasy.slice(0, Math.min(4, scoredEasy.length));
-                    chosen = pool[Math.floor(Math.random() * pool.length)].m;
-                } else {
-                    const weightsByDiff = {
-                        medium:    { leaderThreatPenalty: 1800, leaderBonusPenalty: 1200, exposureFactor: 0.45, enemyLeaderPressure: 260, replies: 1, noise: 18 },
-                        hard:      { leaderThreatPenalty: 3600, leaderBonusPenalty: 2500, exposureFactor: 0.68, enemyLeaderPressure: 520, replies: 2, noise: 4 },
-                        very_hard: { leaderThreatPenalty: 5500, leaderBonusPenalty: 4000, exposureFactor: 0.85, enemyLeaderPressure: 850, replies: 4, noise: 0 },
-                        godlike:   { leaderThreatPenalty: 9000, leaderBonusPenalty: 7000, exposureFactor: 1.05, enemyLeaderPressure: 1400, replies: 7, noise: 0 }
-                    };
-                    const w = weightsByDiff[diff] || weightsByDiff.medium;
-
-                    let bestScore = -Infinity;
-                    const candidates = [];
-
-                    for (const m of moves) {
-                        const src = state.board[m.fr][m.fc];
-                        const dst = state.board[m.act.r][m.act.c];
-                        const prevType = src.type;
-                        const prevPromo = src.promoted;
-
-                        // Instant win check
-                        if (dst && dst.type === 'leader') {
-                            chosen = m;
-                            bestScore = Infinity;
-                            break;
-                        }
-
-                        state.board[m.act.r][m.act.c] = src;
-                        state.board[m.fr][m.fc] = null;
-                        const promoRow = src.team === 0 ? 0 : 9;
-                        if (m.act.r === promoRow && src.type === 'sword') { src.type = 'swordsman'; src.promoted = true; }
-                        else if (m.act.r === promoRow && src.type === 'spear') { src.type = 'knight'; src.promoted = true; }
-
-                        let sc = evaluatePosition(botTeam, w);
-                        if (dst) sc += PIECE_META[dst.type].value * 0.65;
-
-                        // Lookahead against top enemy replies
-                        const enemyMoves = allMovesFor(humanTeam);
-                        if (enemyMoves.length) {
-                            const rankedEnemy = enemyMoves
-                                .map(em => {
-                                    const et = state.board[em.act.r][em.act.c];
-                                    return { em, v: et ? PIECE_META[et.type].value : 0 };
-                                })
-                                .sort((a, b) => b.v - a.v)
-                                .slice(0, w.replies);
-
-                            let worstReplyScore = Infinity;
-                            for (const { em } of rankedEnemy) {
-                                const eSrc = state.board[em.fr][em.fc];
-                                const eDst = state.board[em.act.r][em.act.c];
-                                if (eDst && eDst.type === 'leader') {
-                                    worstReplyScore = -95000;
-                                    break;
-                                }
-                                state.board[em.act.r][em.act.c] = eSrc;
-                                state.board[em.fr][em.fc] = null;
-                                const replyEval = evaluatePosition(botTeam, w);
-                                state.board[em.fr][em.fc] = eSrc;
-                                state.board[em.act.r][em.act.c] = eDst;
-                                if (replyEval < worstReplyScore) worstReplyScore = replyEval;
-                            }
-                            if (worstReplyScore !== Infinity) {
-                                sc = sc * 0.35 + worstReplyScore * 0.65;
-                            }
-                        }
-
-                        // Godlike extra tactical check: block direct mate-in-1 threats on bot leader
-                        if (diff === 'very_hard' || diff === 'godlike') {
-                            const stillThreatened = getEnemyThreatsOn(botTeam).some(t => t.target.type === 'leader');
-                            if (stillThreatened) sc -= 40000;
-                        }
-
-                        src.type = prevType;
-                        src.promoted = prevPromo;
-                        state.board[m.fr][m.fc] = src;
-                        state.board[m.act.r][m.act.c] = dst;
-
-                        if (w.noise > 0) sc += (Math.random() - 0.5) * w.noise;
-                        candidates.push({ m, sc });
-                        if (sc > bestScore) { bestScore = sc; chosen = m; }
-                    }
-
-                    if (bestScore !== Infinity && diff === 'medium' && candidates.length > 1) {
-                        candidates.sort((a, b) => b.sc - a.sc);
-                        const top2 = candidates.slice(0, 2);
-                        chosen = top2[Math.floor(Math.random() * top2.length)].m;
-                    }
+                let bestScore = -Infinity;
+                for (const m of moves) {
+                    const src = state.board[m.fr][m.fc];
+                    const dst = state.board[m.act.r][m.act.c];
+                    if (dst && dst.type === 'leader') { chosen = m; break; }
+                    state.board[m.act.r][m.act.c] = src;
+                    state.board[m.fr][m.fc] = null;
+                    let sc = evalBoard(botTeam) + (dst ? PIECE_META[dst.type].value * 0.65 : 0) + (diff === 'easy' ? Math.random() * 45 : Math.random() * 8);
+                    state.board[m.fr][m.fc] = src;
+                    state.board[m.act.r][m.act.c] = dst;
+                    if (sc > bestScore) { bestScore = sc; chosen = m; }
                 }
-
                 state.botThinking = false;
                 document.getElementById('bot-badge').classList.remove('show');
                 executeMove(chosen.fr, chosen.fc, chosen.act);
@@ -2318,13 +2707,9 @@
     }
 
     let lastOnlineError = '';
-
     function updateOnlineDiag(statusText, errObj) {
         if (errObj) {
-            const code = errObj.code || errObj.name || 'error';
-            const msg = errObj.message || String(errObj);
-            lastOnlineError = `${code}: ${msg}`;
-            console.error('[Qaswara Online Diag]', lastOnlineError, errObj);
+            lastOnlineError = `${errObj.code || errObj.name || 'error'}: ${errObj.message || String(errObj)}`;
         }
         const stEl = document.getElementById('diag-server-status');
         const authEl = document.getElementById('diag-auth-info');
@@ -2332,14 +2717,14 @@
         const errEl = document.getElementById('diag-last-error');
         const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'qaswara-game';
         if (stEl) stEl.textContent = statusText || (firestoreApi ? 'متصل بـ Firestore' : 'غير متصل (محلي فقط)');
-        if (authEl) authEl.textContent = firestoreApi ? `anon uid=${firestoreApi.uid}` : (firebaseAuthApi && firebaseAuthApi.auth && firebaseAuthApi.auth.currentUser ? `user uid=${firebaseAuthApi.auth.currentUser.uid}` : 'لا يوجد جلسة Auth');
+        if (authEl) authEl.textContent = firestoreApi ? `anon uid=${firestoreApi.uid}` : 'لا يوجد جلسة Auth';
         if (pathEl) pathEl.textContent = `artifacts/${appId}/public/data/rooms`;
         if (errEl) errEl.textContent = lastOnlineError || 'لا يوجد';
     }
 
     async function initFirebaseSafe() {
         if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) {
-            updateOnlineDiag('غير متصل (لا يوجد __firebase_config)', { code: 'config/missing', message: 'إعدادات Firebase مفقودة' });
+            updateOnlineDiag('غير متصل (لا يوجد __firebase_config)', null);
             return null;
         }
         try {
@@ -2358,6 +2743,7 @@
             state.usingLocalLobby = false;
             document.getElementById('online-backend-label').textContent = 'Firebase Firestore';
             updateOnlineDiag('متصل بـ Firestore (Anonymous Auth)', null);
+            startChallengesListener();
             return firestoreApi;
         } catch (e) {
             state.usingLocalLobby = true;
@@ -2391,10 +2777,7 @@
         const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
         let changed = false;
         for (const [code, r] of Object.entries(localRooms)) {
-            if (isRoomStale(r)) {
-                delete localRooms[code];
-                changed = true;
-            }
+            if (isRoomStale(r)) { delete localRooms[code]; changed = true; }
         }
         if (changed) writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
     }
@@ -2403,16 +2786,10 @@
         const session = readActiveSession();
         if (!session) return;
         const room = await fetchRoomRecord(session.roomCode);
-        if (!room) {
-            writeActiveSession(null);
-            return;
-        }
+        if (!room) { writeActiveSession(null); return; }
         const isHost = room.hostId === playerId || room.p1Id === playerId;
         const isGuest = room.p2Id === playerId;
-        if (!isHost && !isGuest) {
-            writeActiveSession(null);
-            return;
-        }
+        if (!isHost && !isGuest) { writeActiveSession(null); return; }
         state.roomCode = room.code;
         state.roomVisibility = room.visibility || 'public';
         state.onlineRole = isHost ? 0 : 1;
@@ -2428,7 +2805,6 @@
         const joinBtn = document.getElementById('join-room-btn');
         const statusBox = document.getElementById('room-status-box');
         const privBox = document.getElementById('private-code-box');
-
         if (!activeCode) {
             statusBox.style.display = 'none';
             privBox.style.display = 'none';
@@ -2437,23 +2813,18 @@
             joinBtn.disabled = false;
             return;
         }
-
         const vis = state.roomVisibility || (session && session.visibility) || 'public';
         const role = state.roomCode ? state.onlineRole : (session ? session.role : 0);
         document.getElementById('room-code-display').textContent = activeCode;
         document.getElementById('room-vis-display').textContent = vis === 'private' ? 'خاصة' : 'عامة';
-        document.getElementById('room-state-display').textContent = state.onlineConnected
-            ? 'متصل (بدأت المباراة)'
-            : (role === 0 ? 'غرفتك النشطة • بانتظار الخصم' : 'منضم للغرفة');
+        document.getElementById('room-state-display').textContent = state.onlineConnected ? 'متصل (بدأت المباراة)' : (role === 0 ? 'غرفتك النشطة • بانتظار الخصم' : 'منضم للغرفة');
         statusBox.style.display = 'block';
-
         if (vis === 'private' && role === 0) {
             document.getElementById('private-code-value').textContent = activeCode;
             privBox.style.display = 'block';
         } else {
             privBox.style.display = 'none';
         }
-
         createPubBtn.disabled = true;
         createPrvBtn.disabled = true;
         joinBtn.disabled = true;
@@ -2477,14 +2848,9 @@
         if (firestoreApi) {
             try {
                 const { db, appId, doc, setDoc } = firestoreApi;
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'presence', playerId), {
-                    playerId, name: myDisplayName(), lastSeen: now
-                }, { merge: true });
-                updateOnlineDiag('متصل بـ Firestore (Heartbeat OK)', null);
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'presence', playerId), { playerId, name: myDisplayName(), lastSeen: now }, { merge: true });
                 return;
-            } catch (e) {
-                updateOnlineDiag('خطأ في إرسال الحضور (presence)', e);
-            }
+            } catch (e) {}
         }
         state.onlineCount = computeLocalOnlineCount();
         renderLobbyUi();
@@ -2494,28 +2860,20 @@
         clearInterval(heartbeatTimer);
         sendHeartbeat();
         heartbeatTimer = setInterval(sendHeartbeat, 15000);
-
         if (firestoreApi) {
             const { db, appId, collection, query, where, onSnapshot } = firestoreApi;
             if (presenceUnsub) presenceUnsub();
             presenceUnsub = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'presence'), (snap) => {
                 let c = 0;
-                snap.forEach((d) => {
-                    const data = d.data();
-                    if (data && Date.now() - (data.lastSeen || 0) < 45000) c++;
-                });
+                snap.forEach((d) => { const data = d.data(); if (data && Date.now() - (data.lastSeen || 0) < 45000) c++; });
                 state.onlineCount = Math.max(1, c);
                 renderLobbyUi();
             }, () => {});
-
             if (roomsUnsub) roomsUnsub();
             const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'rooms'), where('visibility', '==', 'public'));
             roomsUnsub = onSnapshot(q, (snap) => {
                 const list = [];
-                snap.forEach((d) => {
-                    const r = d.data();
-                    if (r && !isRoomStale(r)) list.push({ code: d.id, ...r });
-                });
+                snap.forEach((d) => { const r = d.data(); if (r && !isRoomStale(r)) list.push({ code: d.id, ...r }); });
                 state.publicRooms = list;
                 renderLobbyUi();
             }, () => refreshLocalRooms());
@@ -2526,6 +2884,11 @@
                     if (!ev.data) return;
                     if (ev.data.type === 'lobby_update') refreshLocalRooms();
                     if (ev.data.type === 'room_state' && ev.data.code === state.roomCode) applyRemoteRoomData(ev.data.room);
+                    if (ev.data.type === 'challenges_update') {
+                        communityChallenges = readLocalJson(COMMUNITY_CHALLENGES_KEY, communityChallenges);
+                        renderChallengesList();
+                        if (state.activeChallengeId) selectChallenge(state.activeChallengeId);
+                    }
                 };
             }
         }
@@ -2534,9 +2897,7 @@
     function refreshLocalRooms() {
         cleanupStaleLocalRooms();
         const rooms = readLocalJson(LOCAL_ROOMS_KEY, {});
-        state.publicRooms = Object.entries(rooms)
-            .filter(([, r]) => r && r.visibility === 'public' && !isRoomStale(r))
-            .map(([code, r]) => ({ code, ...r }));
+        state.publicRooms = Object.entries(rooms).filter(([, r]) => r && r.visibility === 'public' && !isRoomStale(r)).map(([code, r]) => ({ code, ...r }));
         state.onlineCount = computeLocalOnlineCount();
         renderLobbyUi();
         syncRoomBannerUi();
@@ -2547,7 +2908,6 @@
         const box = document.getElementById('public-rooms-list');
         const session = readActiveSession();
         const myActiveCode = state.roomCode || (session && session.roomCode) || '';
-
         if (!state.publicRooms.length) {
             box.innerHTML = '<div class="room-sub" style="text-align:center;padding:8px;">لا توجد غرف عامة مفتوحة حالياً</div>';
             return;
@@ -2555,39 +2915,17 @@
         box.innerHTML = state.publicRooms.map((r) => {
             const isOwnRoom = r.hostId === playerId || r.p1Id === playerId || r.code === myActiveCode;
             const isFull = Boolean(r.p2Id) && r.p2Id !== playerId;
-            let btnLabel = 'دخول';
-            let btnClass = 'btn-emerald';
-            let disabled = false;
-
-            if (isOwnRoom) {
-                btnLabel = 'غرفتك';
-                btnClass = 'btn-ghost';
-                disabled = true;
-            } else if (myActiveCode) {
-                btnLabel = 'لديك غرفة';
-                btnClass = 'btn-ghost';
-                disabled = true;
-            } else if (isFull) {
-                btnLabel = 'ممتلئة';
-                btnClass = 'btn-ghost room-full';
-                disabled = true;
-            }
-
             return `
                 <div class="room-row">
                     <div>
-                        <div class="room-title">${r.hostName || r.hostId || r.code}</div>
-                        <div class="room-sub">${r.code} • ${isOwnRoom ? 'أنت المضيف' : (isFull ? 'ممتلئة' : 'بانتظار لاعب')}</div>
+                        <div class="room-title">${escapeHtml(r.hostName || r.hostId || r.code)}</div>
+                        <div class="room-sub">${escapeHtml(r.code)} • ${isOwnRoom ? 'أنت المضيف' : (isFull ? 'ممتلئة' : 'بانتظار لاعب')}</div>
                     </div>
-                    <button class="btn ${btnClass}" ${disabled ? 'disabled' : ''} data-join-room="${r.code}">
-                        ${btnLabel}
-                    </button>
+                    <button class="btn ${isOwnRoom || myActiveCode || isFull ? 'btn-ghost' : 'btn-emerald'}" ${isOwnRoom || myActiveCode || isFull ? 'disabled' : ''} data-join-room="${escapeHtml(r.code)}">${isOwnRoom ? 'غرفتك' : (isFull ? 'ممتلئة' : 'دخول')}</button>
                 </div>
             `;
         }).join('');
-        box.querySelectorAll('[data-join-room]').forEach((btn) => {
-            btn.addEventListener('click', () => joinRoomByCode(btn.getAttribute('data-join-room')));
-        });
+        box.querySelectorAll('[data-join-room]').forEach((btn) => btn.addEventListener('click', () => joinRoomByCode(btn.getAttribute('data-join-room'))));
     }
 
     function applyRemoteRoomData(d) {
@@ -2600,21 +2938,11 @@
         state.lastMove = d.lastMove || null;
         if (d.captured) state.captured = JSON.parse(d.captured);
         state.logs = d.logs || [];
-        const prevThreatEnabled = state.threatConsent.enabled;
         if (d.threatConsent) {
-            state.threatConsent = {
-                enabled: Boolean(d.threatConsent.enabled),
-                requestedBy: d.threatConsent.requestedBy ?? null,
-                status: d.threatConsent.status || 'none'
-            };
+            state.threatConsent = { enabled: Boolean(d.threatConsent.enabled), requestedBy: d.threatConsent.requestedBy ?? null, status: d.threatConsent.status || 'none' };
             state.showThreatIndicators = state.threatConsent.enabled;
             const optChk = document.getElementById('opt-threat-indicators');
             if (optChk) optChk.checked = state.showThreatIndicators;
-            if (state.threatConsent.enabled && !prevThreatEnabled) {
-                toast('تم تفعيل مؤشر التهديد (رؤية القطع المهددة) للطرفين');
-            } else if (state.threatConsent.status === 'declined' && state.threatConsent.requestedBy === state.onlineRole) {
-                toast('رفض الطرف الآخر تفعيل مؤشر التهديد');
-            }
         }
         renderThreatConsentBanner();
         const wasGameOver = state.gameOver;
@@ -2634,135 +2962,63 @@
         if (roomUnsub) { roomUnsub(); roomUnsub = null; }
         if (firestoreApi) {
             const { db, appId, doc, onSnapshot } = firestoreApi;
-            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-            roomUnsub = onSnapshot(ref, (snap) => { if (snap.exists()) applyRemoteRoomData(snap.data()); });
+            roomUnsub = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code), (snap) => { if (snap.exists()) applyRemoteRoomData(snap.data()); });
         }
     }
 
     async function createRoom(visibility) {
         await verifyActiveSessionOnLoad();
         const existing = readActiveSession() || (state.roomCode ? { roomCode: state.roomCode, role: state.onlineRole } : null);
-        if (existing && existing.roomCode) {
-            syncRoomBannerUi();
-            return toast(`لديك غرفة نشطة (${existing.roomCode}). غادرها أو أغلقها أولاً.`);
-        }
-
+        if (existing && existing.roomCode) return toast(`لديك غرفة نشطة (${existing.roomCode}).`);
         const isPrivate = visibility === 'private';
         const code = (isPrivate ? 'PRV-' : 'PUB-') + Math.floor(1000 + Math.random() * 9000);
         state.board = startingBoard();
         const chosenStartTurn = parseInt(document.getElementById('online-start-turn')?.value || '0', 10) === 1 ? 1 : 0;
         state.turn = chosenStartTurn;
         state.captured = [[], []];
-        state.logs = [`غرفة ${isPrivate ? 'خاصة' : 'عامة'} أنشأها ${myDisplayName()} • يبدأ: ${chosenStartTurn === 0 ? 'الفريق الأول' : 'الفريق الثاني'}`];
+        state.logs = [`غرفة ${isPrivate ? 'خاصة' : 'عامة'} أنشأها ${myDisplayName()}`];
         state.gameOver = false;
-        state.selected = null;
-        state.actions = [];
         state.roomCode = code;
         state.roomVisibility = visibility;
         state.onlineRole = 0;
         state.onlineConnected = false;
-
-        const roomDoc = {
-            visibility,
-            hostId: playerId,
-            hostName: myDisplayName(),
-            p1Id: playerId,
-            p2Id: null,
-            boardJson: JSON.stringify(state.board),
-            turn: chosenStartTurn,
-            lastMove: null,
-            captured: JSON.stringify(state.captured),
-            logs: state.logs,
-            gameOver: false,
-            winnerTeam: null,
-            updatedAt: Date.now()
-        };
-
-        let createdRemote = false;
+        const roomDoc = { visibility, hostId: playerId, hostName: myDisplayName(), p1Id: playerId, p2Id: null, boardJson: JSON.stringify(state.board), turn: chosenStartTurn, lastMove: null, captured: JSON.stringify(state.captured), logs: state.logs, gameOver: false, winnerTeam: null, updatedAt: Date.now() };
         const api = firestoreApi || await initFirebaseSafe();
-        if (api) {
-            for (let attempt = 0; attempt < 2; attempt++) {
-                try {
-                    await api.setDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code), roomDoc);
-                    createdRemote = true;
-                    updateOnlineDiag('متصل بـ Firestore (تم إنشاء الغرفة)', null);
-                    break;
-                } catch (e) {
-                    updateOnlineDiag('فشل إنشاء الغرفة في Firestore', e);
-                }
-            }
-        }
-
+        if (api) { try { await api.setDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code), roomDoc); } catch (e) {} }
         const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
         localRooms[code] = roomDoc;
         writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
         writeActiveSession({ roomCode: code, visibility, role: 0 });
         if (lobbyChannel) lobbyChannel.postMessage({ type: 'lobby_update' });
-
         document.getElementById('online-badge').classList.add('show');
         syncRoomBannerUi();
         subscribeRoom(code);
         refreshLocalRooms();
         renderAll();
-        toast(createdRemote ? `تم إنشاء الغرفة: ${code}` : `تم إنشاء الغرفة محلياً: ${code}`);
+        toast(`تم إنشاء الغرفة: ${code}`);
     }
 
     async function joinRoomByCode(code) {
         const clean = (code || '').trim().toUpperCase();
         if (!clean) return toast('أدخل كود الغرفة');
-
-        await verifyActiveSessionOnLoad();
         const other = hasOtherActiveRoom(clean);
-        if (other) {
-            syncRoomBannerUi();
-            return toast(`أنت مرتبط بالغرفة ${other.roomCode}. غادرها أولاً.`);
-        }
-
+        if (other) return toast(`أنت مرتبط بالغرفة ${other.roomCode}.`);
         const room = await fetchRoomRecord(clean);
         if (!room) return toast('الغرفة غير موجودة أو منتهية');
-
-        if (room.hostId === playerId || room.p1Id === playerId) {
-            state.roomCode = clean;
-            state.roomVisibility = room.visibility || 'public';
-            state.onlineRole = 0;
-            writeActiveSession({ roomCode: clean, visibility: state.roomVisibility, role: 0 });
-            applyRemoteRoomData(room);
-            subscribeRoom(clean);
-            syncRoomBannerUi();
-            return toast('هذه غرفتك بالفعل؛ لا يمكنك الدخول كضيف.');
-        }
-
-        if (room.p2Id && room.p2Id !== playerId) {
-            return toast('الغرفة ممتلئة بالفعل');
-        }
-
+        if (room.p2Id && room.p2Id !== playerId) return toast('الغرفة ممتلئة');
         const updatedRoom = { ...room, p2Id: playerId, updatedAt: Date.now() };
         const api = firestoreApi || await initFirebaseSafe();
-        if (api) {
-            try {
-                await api.updateDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', clean), {
-                    p2Id: playerId,
-                    updatedAt: updatedRoom.updatedAt
-                });
-                updateOnlineDiag('متصل بـ Firestore (تم الانضمام)', null);
-            } catch (e) {
-                updateOnlineDiag('فشل الانضمام للغرفة في Firestore', e);
-            }
-        }
-
+        if (api) { try { await api.updateDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', clean), { p2Id: playerId, updatedAt: updatedRoom.updatedAt }); } catch (e) {} }
         const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
         localRooms[clean] = updatedRoom;
         writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
-
         state.roomCode = clean;
         state.roomVisibility = room.visibility || 'public';
         state.onlineRole = 1;
         writeActiveSession({ roomCode: clean, visibility: state.roomVisibility, role: 1 });
-
         applyRemoteRoomData(updatedRoom);
         subscribeRoom(clean);
         syncRoomBannerUi();
-        if (lobbyChannel) lobbyChannel.postMessage({ type: 'lobby_update' });
         toast(`تم الانضمام إلى ${clean}`);
     }
 
@@ -2771,123 +3027,38 @@
         const code = state.roomCode || (session && session.roomCode);
         if (!code) return toast('لا توجد غرفة نشطة');
         const room = await fetchRoomRecord(code);
-        if (!room) {
-            writeActiveSession(null);
-            state.roomCode = null;
-            syncRoomBannerUi();
-            return toast('الغرفة انتهت أو أُغلقت');
-        }
+        if (!room) return toast('الغرفة انتهت');
         state.roomCode = code;
-        state.roomVisibility = room.visibility || 'public';
         state.onlineRole = (room.hostId === playerId || room.p1Id === playerId) ? 0 : 1;
-        document.getElementById('online-badge').classList.add('show');
         applyRemoteRoomData(room);
         subscribeRoom(code);
         syncRoomBannerUi();
-        toast(`تمت إعادة الدخول إلى ${code}`);
     }
 
     async function syncRoomState() {
         if (state.mode !== 'online' || !state.roomCode) return;
-        const payload = {
-            boardJson: JSON.stringify(state.board),
-            turn: state.turn,
-            lastMove: state.lastMove,
-            captured: JSON.stringify(state.captured),
-            logs: state.logs.slice(0, 40),
-            gameOver: state.gameOver,
-            winnerTeam: state.winnerTeam,
-            updatedAt: Date.now()
-        };
+        const payload = { boardJson: JSON.stringify(state.board), turn: state.turn, lastMove: state.lastMove, captured: JSON.stringify(state.captured), logs: state.logs.slice(0, 40), gameOver: state.gameOver, winnerTeam: state.winnerTeam, updatedAt: Date.now() };
         const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
-        if (localRooms[state.roomCode]) {
-            localRooms[state.roomCode] = { ...localRooms[state.roomCode], ...payload };
-            writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
-        }
+        if (localRooms[state.roomCode]) { localRooms[state.roomCode] = { ...localRooms[state.roomCode], ...payload }; writeLocalJson(LOCAL_ROOMS_KEY, localRooms); }
         if (lobbyChannel) lobbyChannel.postMessage({ type: 'room_state', code: state.roomCode, room: localRooms[state.roomCode] || payload });
-
-        if (firestoreApi) {
-            try {
-                const { db, appId, doc, updateDoc } = firestoreApi;
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode), payload);
-            } catch (e) {}
-        }
+        if (firestoreApi) { try { await firestoreApi.updateDoc(firestoreApi.doc(firestoreApi.db, 'artifacts', firestoreApi.appId, 'public', 'data', 'rooms', state.roomCode), payload); } catch (e) {} }
     }
 
     async function leaveRoom() {
         const code = state.roomCode || (readActiveSession() && readActiveSession().roomCode);
         if (roomUnsub) { roomUnsub(); roomUnsub = null; }
-
         if (code) {
             const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
-            const localRoom = localRooms[code];
-            const isHost = state.onlineRole === 0 || (localRoom && (localRoom.hostId === playerId || localRoom.p1Id === playerId));
-
-            if (isHost) {
-                delete localRooms[code];
-                writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
-                if (firestoreApi) {
-                    try {
-                        await firestoreApi.deleteDoc(firestoreApi.doc(firestoreApi.db, 'artifacts', firestoreApi.appId, 'public', 'data', 'rooms', code));
-                    } catch (e) {}
-                }
-            } else if (localRoom) {
-                localRoom.p2Id = null;
-                localRoom.updatedAt = Date.now();
-                localRooms[code] = localRoom;
-                writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
-                if (firestoreApi) {
-                    try {
-                        await firestoreApi.updateDoc(firestoreApi.doc(firestoreApi.db, 'artifacts', firestoreApi.appId, 'public', 'data', 'rooms', code), {
-                            p2Id: null,
-                            updatedAt: localRoom.updatedAt
-                        });
-                    } catch (e) {}
-                }
-            }
-            if (lobbyChannel) lobbyChannel.postMessage({ type: 'lobby_update' });
+            delete localRooms[code];
+            writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+            if (firestoreApi) { try { await firestoreApi.deleteDoc(firestoreApi.doc(firestoreApi.db, 'artifacts', firestoreApi.appId, 'public', 'data', 'rooms', code)); } catch (e) {} }
         }
-
         writeActiveSession(null);
         state.roomCode = null;
-        state.onlineRole = 0;
         state.onlineConnected = false;
         document.getElementById('online-badge').classList.remove('show');
         syncRoomBannerUi();
         refreshLocalRooms();
-        toast('تمت مغادرة / إغلاق الغرفة');
-    }
-
-    function loadScenario(key) {
-        state.board = emptyBoard();
-        state.gameOver = false;
-        if (mode === 'pve') {
-            state.turn = parseInt(document.getElementById('pve-start-turn')?.value || '0', 10) === 1 ? 1 : 0;
-        } else {
-            state.turn = 0;
-        }
-        const put = (r, c, type, team, hasMoved) => {
-            state.board[r][c] = { type, team, promoted: type === 'swordsman' || type === 'knight', hasMoved: hasMoved !== false };
-        };
-        const map = {
-            leader:      () => { put(5, 4, 'leader', 0); put(4, 4, 'sword', 1); put(4, 5, 'vanguard', 1); },
-            warrior:     () => { put(5, 4, 'warrior', 0); put(2, 4, 'sword', 1); put(5, 7, 'archer', 1); put(8, 1, 'vanguard', 1); },
-            vanguard:    () => { put(5, 4, 'vanguard', 0); put(2, 4, 'sword', 1); put(5, 8, 'spear', 1); put(8, 4, 'archer', 1); },
-            infiltrator: () => { put(5, 4, 'infiltrator', 0); put(3, 5, 'sword', 1); put(7, 3, 'archer', 1); put(4, 4, 'defender', 0); },
-            archer:      () => { put(5, 4, 'archer', 0); put(2, 7, 'sword', 1); put(8, 1, 'vanguard', 1); put(3, 2, 'defender', 0); },
-            defender:    () => { put(5, 4, 'defender', 0); put(4, 4, 'sword', 1); put(4, 3, 'archer', 1); put(4, 5, 'spear', 1); },
-            sword:       () => { put(6, 4, 'sword', 0, false); put(5, 3, 'sword', 1); put(5, 5, 'archer', 1); put(3, 4, 'vanguard', 1); },
-            spear:       () => { put(6, 4, 'spear', 0, false); put(4, 4, 'vanguard', 1); put(5, 3, 'sword', 1); put(5, 5, 'sword', 1); },
-            swordsman:   () => { put(5, 4, 'swordsman', 0); put(4, 4, 'sword', 1); put(4, 3, 'archer', 1); put(6, 5, 'vanguard', 1); put(5, 6, 'spear', 1); },
-            knight:      () => { put(5, 4, 'knight', 0); put(4, 4, 'sword', 1); put(3, 4, 'leader', 1); put(5, 6, 'archer', 1); put(6, 3, 'vanguard', 1); }
-        };
-        if (map[key]) map[key]();
-        const focus = { r: key === 'sword' || key === 'spear' ? 6 : 5, c: 4 };
-        state.selected = focus;
-        state.inspected = focus;
-        state.actions = getLegalActions(focus.r, focus.c);
-        pushLog(`🧪 سيناريو اختبار: ${PIECE_META[key].label}`);
-        renderAll();
     }
 
     function buildLabels() {
@@ -2896,18 +3067,8 @@
         rl.innerHTML = '';
         cl.innerHTML = '';
         const flip = isBoardFlipped();
-        for (let i = 0; i < 10; i++) {
-            const r = flip ? (9 - i) : i;
-            const s = document.createElement('span');
-            s.textContent = String(10 - r);
-            rl.appendChild(s);
-        }
-        for (let i = 0; i < 10; i++) {
-            const c = flip ? (9 - i) : i;
-            const s = document.createElement('span');
-            s.textContent = COLS[c];
-            cl.appendChild(s);
-        }
+        for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.textContent = String(10 - (flip ? (9 - i) : i)); rl.appendChild(s); }
+        for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.textContent = COLS[flip ? (9 - i) : i]; cl.appendChild(s); }
     }
 
     function isBoardFlipped() {
@@ -2915,21 +3076,19 @@
     }
 
     function computeThreatMap() {
-        const threatened = new Map(); // "r,c" -> array of attacker labels
+        const threatened = new Map();
         if (!state.showThreatIndicators) return threatened;
-
         for (let r = 0; r < 10; r++) {
             for (let c = 0; c < 10; c++) {
                 const p = state.board[r][c];
                 if (!p) continue;
-                const acts = getLegalActions(r, c);
-                for (const act of acts) {
+                for (const act of getLegalActions(r, c)) {
                     if (act.kind === 'attack') {
                         const target = state.board[act.r][act.c];
                         if (target && target.team !== p.team) {
-                            const tKey = act.r + ',' + act.c;
-                            if (!threatened.has(tKey)) threatened.set(tKey, []);
-                            threatened.get(tKey).push(PIECE_META[p.type]?.label || p.type);
+                            const k = act.r + ',' + act.c;
+                            if (!threatened.has(k)) threatened.set(k, []);
+                            threatened.get(k).push(PIECE_META[p.type]?.label || p.type);
                         }
                     }
                 }
@@ -2960,38 +3119,27 @@
                 const c = flip ? (9 - vc) : vc;
                 const cell = document.createElement('div');
                 cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'cell-light' : 'cell-dark');
-                if (state.lastMove && ((state.lastMove.fr === r && state.lastMove.fc === c) || (state.lastMove.tr === r && state.lastMove.tc === c))) {
-                    cell.classList.add('hl-last-move');
-                }
-                if (state.selected && state.selected.r === r && state.selected.c === c) {
-                    cell.classList.add('hl-selected');
-                }
-                if (defSet.has(r + ',' + c)) {
-                    cell.classList.add('hl-defense');
-                }
+                if (state.lastMove && ((state.lastMove.fr === r && state.lastMove.fc === c) || (state.lastMove.tr === r && state.lastMove.tc === c))) cell.classList.add('hl-last-move');
+                if (state.selected && state.selected.r === r && state.selected.c === c) cell.classList.add('hl-selected');
+                if (defSet.has(r + ',' + c)) cell.classList.add('hl-defense');
                 const act = state.actions.find(a => a.r === r && a.c === c);
-                if (act) {
-                    cell.classList.add(act.kind === 'attack' ? 'hl-attack' : 'hl-move');
-                }
+                if (act) cell.classList.add(act.kind === 'attack' ? 'hl-attack' : 'hl-move');
                 const p = state.board[r][c];
-                const coordKey = r + ',' + c;
                 if (p) {
                     const meta = PIECE_META[p.type] || { label: p.type, icon: '●' };
                     const pDiv = document.createElement('div');
-                    const threatSources = state.showThreatIndicators ? threatened.get(coordKey) : null;
-                    const isThreatened = Boolean(threatSources && threatSources.length);
+                    const threatSources = state.showThreatIndicators ? threatened.get(r + ',' + c) : null;
                     const tPal = getTeamPalette(p.team);
-                    pDiv.className = `piece piece-p${p.team}` + (p.promoted ? ' piece-promoted' : '') + (isThreatened ? ' piece-threatened' : '');
+                    pDiv.className = `piece piece-p${p.team}` + (p.promoted ? ' piece-promoted' : '') + (threatSources && threatSources.length ? ' piece-threatened' : '');
                     pDiv.style.background = tPal.bg;
                     pDiv.style.color = tPal.color;
                     pDiv.style.borderColor = tPal.border;
-                    if (isThreatened) pDiv.title = `مهدد بواسطة: ${threatSources.join('، ')}`;
                     pDiv.innerHTML = `${p.promoted ? '<span class="piece-badge">★</span>' : ''}<span class="piece-icon">${meta.icon}</span><span class="piece-name">${meta.label}</span>`;
                     cell.appendChild(pDiv);
                 }
                 cell.addEventListener('click', () => onCellClick(r, c));
                 cell.addEventListener('contextmenu', (e) => {
-                    if (state.mode === 'test') {
+                    if (state.mode === 'test' || (state.mode === 'community' && state.communityTool !== 'play')) {
                         e.preventDefault();
                         removeAt(r, c);
                     }
@@ -3002,7 +3150,7 @@
     }
 
     function renderLogs() {
-        document.getElementById('move-log').innerHTML = state.logs.map(m => `<div class="log-item">${m}</div>`).join('');
+        document.getElementById('move-log').innerHTML = state.logs.map(m => `<div class="log-item">${escapeHtml(m)}</div>`).join('');
     }
 
     function renderAll() {
@@ -3010,8 +3158,10 @@
         updateIdentityUi();
         document.getElementById('turn-dot').style.background = getTeamPalette(state.turn).dot;
         document.getElementById('test-badge').classList.toggle('show', state.mode === 'test');
+        document.getElementById('mission-badge').classList.toggle('show', state.mode === 'missions');
+        document.getElementById('community-badge').classList.toggle('show', state.mode === 'community');
         const flip = isBoardFlipped();
-        const myTeam = (state.mode === 'online' && state.roomCode) ? state.onlineRole : (state.mode === 'pve' ? state.humanTeam : 0);
+        const myTeam = (state.mode === 'online' && state.roomCode) ? state.onlineRole : (state.mode === 'pve' || state.mode === 'community' ? state.humanTeam : 0);
         const enemyTeam = myTeam === 0 ? 1 : 0;
         const topTeam = flip ? myTeam : enemyTeam;
         const bottomTeam = flip ? enemyTeam : myTeam;
@@ -3030,10 +3180,385 @@
         const insp = document.getElementById('inspector-box');
         if (state.inspected) {
             const p = state.board[state.inspected.r][state.inspected.c];
-            insp.textContent = p
-                ? `${coordLabel(state.inspected.r, state.inspected.c)} • ${PIECE_META[p.type].label} (فريق ${p.team}) • ${p.promoted ? 'مُرقّى' : 'أساسي'}`
-                : `${coordLabel(state.inspected.r, state.inspected.c)} • فارغ`;
+            insp.textContent = p ? `${coordLabel(state.inspected.r, state.inspected.c)} • ${PIECE_META[p.type].label} (فريق ${p.team})` : `${coordLabel(state.inspected.r, state.inspected.c)} • فارغ`;
         }
+    }
+
+    const MISSIONS_STORAGE_KEY = 'qaswara_completed_missions_v1';
+    function loadCompletedMissions() {
+        const arr = readLocalJson(MISSIONS_STORAGE_KEY, []);
+        state.completedMissions = Array.isArray(arr) ? arr.map(Number).filter(n => n >= 1 && n <= 100) : [];
+    }
+    function markMissionCompleted(id) {
+        if (typeof id === 'number' && id >= 1 && id <= 100 && !state.completedMissions.includes(id)) {
+            state.completedMissions.push(id);
+            writeLocalJson(MISSIONS_STORAGE_KEY, state.completedMissions);
+        }
+        renderMissionsPanel();
+    }
+
+    const MISSION_SECTIONS = {
+        basics:     { label: 'الأساسيات', from: 1, to: 25, diff: 'سهل', botDiff: 'easy' },
+        tactics:    { label: 'التكتيك', from: 26, to: 50, diff: 'متوسط', botDiff: 'medium' },
+        promo:      { label: 'الترقية والدفاع', from: 51, to: 75, diff: 'صعب', botDiff: 'hard' },
+        challenges: { label: 'التحديات الصعبة', from: 76, to: 100, diff: 'تحدي', botDiff: 'very_hard' }
+    };
+
+    const PIECE_LESSONS = [
+        { type: 'sword',       title: 'السيف',   tip: 'السيف يقتل للأمام والقطرين الأماميين. اقترب واهزم القائد أو افتح الطريق!' },
+        { type: 'spear',       title: 'الرمح',   tip: 'الرمح يضرب على بعد مربعين للأمام بلا عائق، إضافة إلى الأمام والقطرين.' },
+        { type: 'archer',      title: 'القوس',   tip: 'القوس يصطاد قطرياً حتى 5 مربعات. استخدمه من مسافة آمنة.' },
+        { type: 'vanguard',    title: 'الطليعة', tip: 'الطليعة تسيطر على الخطوط المستقيمة حتى 5 مربعات.' },
+        { type: 'infiltrator', title: 'المتسلل', tip: 'المتسلل يقفز بحركة L فوق المدافعين والعوائق للوصول للخلف!' },
+        { type: 'defender',    title: 'المدافع', tip: 'المدافع يحمي 3 مربعات أمامه (أخضر) ويوقف انزلاق الخصم.' },
+        { type: 'warrior',     title: 'المحارب', tip: 'المحارب يجمع بين الخطوط المستقيمة والقطرية حتى 5 مربعات.' },
+        { type: 'swordsman',   title: 'السياف',  tip: 'السياف يقتل في كل الـ 8 اتجاهات المحيطة به!' },
+        { type: 'knight',      title: 'الفارس',  tip: 'الفارس يقتل بـ 8 اتجاهات + ضربة مستقيمة على مسافة 2 بلا عائق.' },
+        { type: 'leader',      title: 'القائد',  tip: 'حافظ على قائدك واقتنص قائد الخصم عند أي ثغرة.' }
+    ];
+
+
+    const ENDLESS_TEMPLATES = [
+        {
+            codeName: 'قلعة الكمائن الخارقة',
+            desc: 'توزيع عشوائي غير ثابت لقوات معادية متفوقة تحمي قائدها بدفاعات متداخلة.',
+            tip: 'تجنب الدخول العشوائي؛ استخدم القفز أو الضربات البعيدة لكسر خط الدفاع ثم اقتنص القائد.',
+            enemyCore: ['leader', 'defender', 'defender', 'warrior', 'knight', 'swordsman'],
+            enemyPool: ['vanguard', 'archer', 'infiltrator', 'knight', 'swordsman', 'spear'],
+            enemyExtraCount: 6,
+            playerPool: ['leader', 'defender', 'knight', 'swordsman', 'archer', 'vanguard', 'infiltrator'],
+            playerCount: 5
+        },
+        {
+            codeName: 'كماشة الفرسان والسيافين',
+            desc: 'كمين عشوائي بمستوى خارق يجمع بين أصحاب الضربات القريبة والقفز الخلفي.',
+            tip: 'راقب خطوط الهجوم المزدوجة ولا تترك قائدك مكشوفاً أمام الفرسان والسيافين.',
+            enemyCore: ['leader', 'knight', 'swordsman', 'defender', 'warrior'],
+            enemyPool: ['knight', 'swordsman', 'infiltrator', 'archer', 'vanguard'],
+            enemyExtraCount: 7,
+            playerPool: ['leader', 'defender', 'warrior', 'archer', 'infiltrator', 'vanguard'],
+            playerCount: 5
+        },
+        {
+            codeName: 'حصار الأقواس والطليعة',
+            desc: 'توزيع عشوائي صعب جداً يفرض ضغطاً قطرياً ومستقيماً على جيشك الأقل عدداً.',
+            tip: 'أبعد قطعك عن الممرات المفتوحة وحاول عزل قطعة واحدة من الخصم قبل الهجوم.',
+            enemyCore: ['leader', 'archer', 'archer', 'vanguard', 'defender', 'warrior'],
+            enemyPool: ['vanguard', 'archer', 'spear', 'infiltrator', 'knight'],
+            enemyExtraCount: 6,
+            playerPool: ['leader', 'defender', 'knight', 'swordsman', 'vanguard'],
+            playerCount: 4
+        },
+        {
+            codeName: 'مجزرة القائد المحصن',
+            desc: 'مهمة مفتوحة خارقة: القائد المعادي محاط بدروع وترقيات مع تفوق عددي واضح.',
+            tip: 'استدرج المدافعين خارج الصف الأمامي أو استخدم الترقية والضربات غير المباشرة.',
+            enemyCore: ['leader', 'defender', 'defender', 'knight', 'swordsman', 'warrior', 'archer'],
+            enemyPool: ['vanguard', 'spear', 'sword', 'infiltrator', 'archer'],
+            enemyExtraCount: 5,
+            playerPool: ['leader', 'defender', 'warrior', 'knight', 'infiltrator'],
+            playerCount: 4
+        }
+    ];
+
+    function generateGodlikeEndlessMission(seedOffset) {
+        const tpl = ENDLESS_TEMPLATES[Math.floor(Math.random() * ENDLESS_TEMPLATES.length)];
+        const b = emptyBoard();
+        const used = new Set();
+        const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        const pickFreeCell = (rows, cols) => {
+            for (let attempt = 0; attempt < 160; attempt++) {
+                const r = rows[randInt(0, rows.length - 1)];
+                const c = cols ? cols[randInt(0, cols.length - 1)] : randInt(0, 9);
+                const key = r + ',' + c;
+                if (!used.has(key) && !b[r][c]) {
+                    used.add(key);
+                    return [r, c];
+                }
+            }
+            return null;
+        };
+        const placePiece = (r, c, type, team) => {
+            const promoted = type === 'swordsman' || type === 'knight';
+            b[r][c] = { type, team, promoted, hasMoved: true };
+        };
+
+        // 1. Place enemy leader in upper rows (0..2) with non-fixed column
+        const eLeaderCol = randInt(1, 8);
+        const eLeaderRow = randInt(0, 2);
+        used.add(eLeaderRow + ',' + eLeaderCol);
+        placePiece(eLeaderRow, eLeaderCol, 'leader', 1);
+
+        // 2. Place enemy defenders/guards around leader semi-randomly (not identical every time)
+        const guardOffsets = [
+            [1, 0], [1, -1], [1, 1], [0, -1], [0, 1], [2, 0]
+        ].sort(() => Math.random() - 0.5);
+        const enemyGuards = tpl.enemyCore.filter(t => t !== 'leader');
+        for (const gType of enemyGuards) {
+            let placed = false;
+            for (const [dr, dc] of guardOffsets) {
+                const gr = eLeaderRow + dr, gc = eLeaderCol + dc;
+                if (inBounds(gr, gc) && !used.has(gr + ',' + gc)) {
+                    used.add(gr + ',' + gc);
+                    placePiece(gr, gc, gType, 1);
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) {
+                const cell = pickFreeCell([0, 1, 2, 3, 4]);
+                if (cell) placePiece(cell[0], cell[1], gType, 1);
+            }
+        }
+
+        // 3. Add extra randomized enemy pieces across rows 0..5
+        for (let i = 0; i < tpl.enemyExtraCount; i++) {
+            const cell = pickFreeCell([0, 1, 2, 3, 4, 5]);
+            if (!cell) break;
+            const type = tpl.enemyPool[randInt(0, tpl.enemyPool.length - 1)];
+            placePiece(cell[0], cell[1], type, 1);
+        }
+
+        // 4. Place player leader in lower rows (7..9) away from direct instant capture if possible
+        const pLeaderRow = randInt(7, 9);
+        const pLeaderCol = randInt(1, 8);
+        used.add(pLeaderRow + ',' + pLeaderCol);
+        placePiece(pLeaderRow, pLeaderCol, 'leader', 0);
+
+        // 5. Place smaller, randomized player squad in rows 5..9
+        const pPool = tpl.playerPool.filter(t => t !== 'leader').sort(() => Math.random() - 0.5);
+        const extraPlayerCount = Math.max(2, tpl.playerCount - 1);
+        for (let i = 0; i < extraPlayerCount; i++) {
+            const cell = pickFreeCell([5, 6, 7, 8, 9]);
+            if (!cell) break;
+            const type = pPool[i % pPool.length] || 'knight';
+            placePiece(cell[0], cell[1], type, 0);
+        }
+
+        // Ensure at least one enemy & one player legal move exist
+        const prevBoard = state.board;
+        state.board = b;
+        const pMoves = allMovesFor(0);
+        const eMoves = allMovesFor(1);
+        state.board = prevBoard;
+        if (!pMoves.length || !eMoves.length) {
+            return generateGodlikeEndlessMission((seedOffset || 0) + 1);
+        }
+
+        const variantCode = Math.floor(1000 + Math.random() * 9000);
+        return {
+            id: 'endless',
+            section: state.missionSection || 'challenges',
+            sectionLabel: 'المرحلة المفتوحة',
+            diff: 'خارق جداً',
+            botDiff: 'godlike',
+            title: `المرحلة المفتوحة #${variantCode}: ${tpl.codeName}`,
+            desc: `${tpl.desc} (قواتك: ${extraPlayerCount + 1} مقابل ${enemyGuards.length + 1 + tpl.enemyExtraCount} للخصم).`,
+            tip: tpl.tip,
+            buildBoard: () => b
+        };
+    }
+
+    function getMissionById(id) {
+        if (id === 'endless') return generateGodlikeEndlessMission(0);
+        const idx = Math.max(1, Math.min(100, id));
+        let section = 'basics';
+        if (idx > 75) section = 'challenges';
+        else if (idx > 50) section = 'promo';
+        else if (idx > 25) section = 'tactics';
+        const secMeta = MISSION_SECTIONS[section];
+        const lesson = PIECE_LESSONS[(idx - 1) % PIECE_LESSONS.length];
+        const tier = idx - secMeta.from; // 0..24
+        const botDiff = idx >= 92 ? 'godlike' : secMeta.botDiff;
+
+        const put = (b, r, c, type, team, hasMoved = true) => {
+            if (r >= 0 && r < 10 && c >= 0 && c < 10 && !b[r][c]) {
+                b[r][c] = { type, team, promoted: type === 'swordsman' || type === 'knight', hasMoved };
+            }
+        };
+
+        const buildBoard = () => {
+            const b = emptyBoard();
+            const eCol = (idx * 3 + 2) % 8 + 1;
+            const pCol = (idx * 5 + 3) % 8 + 1;
+
+            if (section === 'basics') {
+                // Player has a clear advantage & learns the featured piece
+                put(b, 8, 5, 'leader', 0);
+                put(b, 1, eCol, 'leader', 1);
+                if (lesson.type === 'sword') {
+                    put(b, 2, eCol, 'sword', 0, true);
+                    put(b, 3, (eCol + 1) % 10, 'sword', 0, false);
+                    put(b, 2, (eCol + 1) % 10, 'sword', 1, true);
+                } else if (lesson.type === 'spear') {
+                    put(b, 3, eCol, 'spear', 0, true);
+                    put(b, 4, Math.max(0, eCol - 1), 'sword', 0, false);
+                    put(b, 2, Math.max(0, eCol - 1), 'sword', 1, true);
+                } else if (lesson.type === 'archer') {
+                    put(b, 4, Math.min(9, eCol + 3), 'archer', 0);
+                    put(b, 5, Math.max(0, eCol - 2), 'sword', 0);
+                    put(b, 2, Math.max(0, eCol - 1), 'sword', 1);
+                } else if (lesson.type === 'vanguard') {
+                    put(b, 5, eCol, 'vanguard', 0);
+                    put(b, 6, Math.min(9, eCol + 1), 'defender', 0);
+                    put(b, 1, Math.max(0, eCol - 2), 'sword', 1);
+                } else if (lesson.type === 'infiltrator') {
+                    put(b, 3, Math.max(0, eCol - 1), 'infiltrator', 0);
+                    put(b, 2, eCol, 'defender', 1);
+                    put(b, 5, eCol, 'vanguard', 0);
+                } else if (lesson.type === 'defender') {
+                    put(b, 7, 5, 'defender', 0);
+                    put(b, 4, eCol, 'warrior', 0);
+                    put(b, 2, eCol, 'sword', 1);
+                } else {
+                    put(b, 4, eCol, lesson.type, 0);
+                    put(b, 6, pCol, 'vanguard', 0);
+                    put(b, 2, Math.min(9, eCol + 1), 'sword', 1);
+                }
+                if (tier >= 10) put(b, 2, Math.max(0, eCol - 1), 'sword', 1);
+                if (tier >= 18) put(b, 0, Math.min(9, eCol + 1), 'archer', 1);
+            } else if (section === 'tactics') {
+                // Mid-game tactical puzzles with balanced pieces
+                put(b, 8, 4, 'leader', 0);
+                put(b, 1, eCol, 'leader', 1);
+                put(b, 5, pCol, lesson.type, 0);
+                put(b, 6, Math.max(0, pCol - 2), 'defender', 0);
+                put(b, 4, Math.min(9, pCol + 2), 'archer', 0);
+                put(b, 2, eCol, 'defender', 1);
+                put(b, 2, Math.min(9, eCol + 1), 'sword', 1);
+                put(b, 3, Math.max(0, eCol - 1), 'spear', 1);
+                if (tier >= 12) put(b, 1, Math.max(0, eCol - 2), 'archer', 1);
+                if (tier >= 20) put(b, 3, Math.min(9, eCol + 2), 'vanguard', 1);
+            } else if (section === 'promo') {
+                // Promotion & defense focus: fewer pieces, smart maneuvering
+                put(b, 8, 5, 'leader', 0);
+                put(b, 7, 5, 'defender', 0);
+                put(b, 1, Math.max(0, eCol - 1), 'sword', 0, true);
+                put(b, 2, Math.min(9, eCol + 1), 'spear', 0, true);
+                put(b, 5, pCol, lesson.type === 'leader' ? 'warrior' : lesson.type, 0);
+                put(b, 0, eCol, 'leader', 1);
+                put(b, 1, Math.min(9, eCol + 2), 'vanguard', 1);
+                put(b, 2, Math.max(0, eCol - 2), 'archer', 1);
+                put(b, 3, eCol, 'defender', 1);
+                if (tier >= 10) put(b, 2, eCol, 'infiltrator', 1);
+                if (tier >= 18) put(b, 1, Math.min(9, eCol + 1), 'warrior', 1);
+            } else {
+                // Hard Challenges: player has FEWER pieces vs an enemy with MORE pieces!
+                put(b, 8, 4, 'leader', 0);
+                put(b, 7, 4, 'defender', 0);
+                put(b, 5, pCol, idx % 2 === 0 ? 'knight' : 'swordsman', 0);
+                put(b, 6, Math.min(9, pCol + 2), lesson.type === 'leader' ? 'warrior' : lesson.type, 0);
+                if (idx <= 88) put(b, 5, Math.max(0, pCol - 2), 'archer', 0);
+
+                // Stronger enemy army
+                put(b, 0, eCol, 'leader', 1);
+                put(b, 1, Math.max(0, eCol - 1), 'defender', 1);
+                put(b, 1, Math.min(9, eCol + 1), 'defender', 1);
+                put(b, 2, eCol, 'warrior', 1);
+                put(b, 2, Math.max(0, eCol - 2), 'archer', 1);
+                put(b, 2, Math.min(9, eCol + 2), 'vanguard', 1);
+                put(b, 3, Math.max(0, eCol - 1), 'sword', 1);
+                put(b, 3, Math.min(9, eCol + 1), 'spear', 1);
+                if (tier >= 8) put(b, 3, eCol, 'infiltrator', 1);
+                if (tier >= 16) put(b, 1, Math.max(0, eCol - 3), 'knight', 1);
+                if (tier >= 21) put(b, 1, Math.min(9, eCol + 3), 'swordsman', 1);
+            }
+            return b;
+        };
+
+        return {
+            id: idx,
+            section,
+            sectionLabel: secMeta.label,
+            diff: idx >= 92 ? 'أسطوري' : secMeta.diff,
+            botDiff,
+            title: section === 'challenges'
+                ? `تحدي ${idx}: جيش أقل ضد ${lesson.title}`
+                : `المرحلة ${idx}: إتقان ${lesson.title}`,
+            desc: section === 'challenges'
+                ? `تواجه خصماً يملك قطعاً أكثر ومستوى ذكاء (${idx >= 92 ? 'خارق' : 'صعب جداً'}). اقهر قائده!`
+                : `وضعية تكتيكية متوسطة لتتعلم استخدام (${lesson.title}) وتفوز بأسر قائد الخصم.`,
+            tip: lesson.tip,
+            buildBoard
+        };
+    }
+
+    function renderMissionsPanel() {
+        const totalDone = state.completedMissions.length;
+        const txt = document.getElementById('mission-progress-text');
+        const fill = document.getElementById('mission-progress-fill');
+        if (txt) txt.textContent = `${totalDone} / 100`;
+        if (fill) fill.style.width = `${totalDone}%`;
+
+        document.querySelectorAll('#mission-section-tabs [data-msec]').forEach(btn => {
+            const s = btn.getAttribute('data-msec');
+            btn.className = 'btn ' + (s === state.missionSection ? 'btn-active-tab' : 'btn-ghost');
+        });
+
+        const sec = MISSION_SECTIONS[state.missionSection] || MISSION_SECTIONS.basics;
+        const grid = document.getElementById('mission-grid');
+        if (grid) {
+            let html = '';
+            for (let i = sec.from; i <= sec.to; i++) {
+                const isDone = state.completedMissions.includes(i);
+                const isAct = i === state.currentMissionId;
+                html += `<button type="button" class="mission-num-btn${isDone ? ' done' : ''}${isAct ? ' active' : ''}" data-mission-id="${i}"><span>${isDone ? '✅' : '🎯'}</span><span>${i}</span></button>`;
+            }
+            grid.innerHTML = html;
+            grid.querySelectorAll('[data-mission-id]').forEach(btn => {
+                btn.addEventListener('click', () => startMission(parseInt(btn.getAttribute('data-mission-id'), 10)));
+            });
+        }
+
+        const m = state.currentEndlessMission || getMissionById(state.currentMissionId === 'endless' ? 100 : state.currentMissionId);
+        const titleEl = document.getElementById('mission-title');
+        const diffEl = document.getElementById('mission-diff-chip');
+        const descEl = document.getElementById('mission-desc');
+        const tipEl = document.getElementById('mission-tip');
+        if (titleEl) titleEl.textContent = m.title;
+        if (diffEl) diffEl.textContent = m.diff;
+        if (descEl) descEl.textContent = m.desc;
+        if (tipEl) tipEl.textContent = '💡 ' + m.tip;
+    }
+
+    function startMission(id) {
+        const isEndless = id === 'endless';
+        const m = isEndless ? generateGodlikeEndlessMission(0) : getMissionById(id);
+        state.currentMissionId = isEndless ? 'endless' : m.id;
+        state.currentEndlessMission = isEndless ? m : null;
+        state.missionSection = m.section;
+        state.mode = 'missions';
+        state.humanTeam = 0;
+        state.botDiff = m.botDiff;
+        state.board = m.buildBoard();
+        state.turn = 0;
+        state.selected = null;
+        state.actions = [];
+        state.lastMove = null;
+        state.gameOver = false;
+        state.winnerTeam = null;
+        state.matchRecorded = false;
+        state.captured = [[], []];
+        state.logs = [`🗺️ ${m.title} (${m.diff})`];
+        document.getElementById('victory-modal').classList.remove('show');
+        renderMissionsPanel();
+        renderLogs();
+        renderAll();
+        scheduleBot();
+        toast(`بدأت ${m.title}`);
+    }
+
+    function syncModeTabsUi() {
+        for (const id of ['tab-pvp', 'tab-pve', 'tab-online', 'tab-missions', 'tab-community', 'tab-test']) {
+            const el = document.getElementById(id);
+            if (el) el.className = 'btn ' + (id === 'tab-' + state.mode ? 'btn-active-tab' : 'btn-ghost');
+        }
+        document.getElementById('panel-missions').classList.toggle('show', state.mode === 'missions');
+        document.getElementById('panel-pve').classList.toggle('show', state.mode === 'pve');
+        document.getElementById('panel-online').classList.toggle('show', state.mode === 'online');
+        document.getElementById('panel-community').classList.toggle('show', state.mode === 'community');
+        document.getElementById('panel-test').classList.toggle('show', state.mode === 'test');
+        document.getElementById('p2-name-field').style.display = state.mode === 'pvp' ? 'flex' : 'none';
     }
 
     function setMode(mode) {
@@ -3049,18 +3574,21 @@
         state.captured = [[], []];
         state.logs = [];
         document.getElementById('victory-modal').classList.remove('show');
+        syncModeTabsUi();
 
-        for (const id of ['tab-pvp', 'tab-pve', 'tab-online', 'tab-test']) {
-            document.getElementById(id).className = 'btn ' + (id === 'tab-' + mode ? 'btn-active-tab' : 'btn-ghost');
+        if (mode === 'missions') {
+            startMission(state.currentMissionId || 1);
+            return;
         }
-        document.getElementById('panel-pve').classList.toggle('show', mode === 'pve');
-        document.getElementById('panel-online').classList.toggle('show', mode === 'online');
-        document.getElementById('panel-test').classList.toggle('show', mode === 'test');
-        document.getElementById('p2-name-field').style.display = mode === 'pvp' ? 'flex' : 'none';
-
-        if (mode === 'test') {
+        if (mode === 'community') {
+            state.communityTool = 'place';
+            syncCommunityToolButtons();
             state.board = emptyBoard();
-            pushLog('وضع الاختبار (Game Mode): لوح 10×10 فارغ.');
+            pushLog('وضع تحديات اللاعبين: صمّم لوحك أو اختر تحدياً من القائمة.');
+            startChallengesListener();
+        } else if (mode === 'test') {
+            state.board = emptyBoard();
+            pushLog('وضع الاختبار: لوح 10×10 فارغ.');
         } else {
             state.board = startingBoard();
             pushLog(`بدأت الجولة (${mode === 'pve' ? 'ضد البوت' : mode === 'online' ? 'أونلاين' : 'محلي'}).`);
@@ -3068,60 +3596,33 @@
         state.turn = 0;
         renderLogs();
         renderAll();
-        if (mode === 'online') {
-            updateOnlineDiag(firestoreApi ? 'متصل بـ Firestore' : 'غير متصل (محلي فقط)', null);
-            startPresenceAndLobbyListeners();
-        }
+        if (mode === 'online') startPresenceAndLobbyListeners();
         scheduleBot();
     }
 
     function renderThreatConsentBanner() {
         const banner = document.getElementById('online-threat-banner');
-        const txt = document.getElementById('online-threat-banner-text');
-        if (!banner || !txt) return;
-        const show = state.mode === 'online' && Boolean(state.roomCode) &&
-            state.threatConsent.status === 'pending' &&
-            state.threatConsent.requestedBy !== null &&
-            state.threatConsent.requestedBy !== state.onlineRole;
+        const show = state.mode === 'online' && Boolean(state.roomCode) && state.threatConsent.status === 'pending' && state.threatConsent.requestedBy !== null && state.threatConsent.requestedBy !== state.onlineRole;
         banner.classList.toggle('show', show);
-        if (show) {
-            txt.textContent = 'الطرف الآخر يطلب تفعيل مؤشر التهديد (رؤية القطع المهددة للطرفين)';
-        }
     }
 
     async function updateOnlineThreatConsent(nextConsent) {
         state.threatConsent = { ...nextConsent };
         state.showThreatIndicators = Boolean(nextConsent.enabled);
-        const optChk = document.getElementById('opt-threat-indicators');
-        if (optChk) optChk.checked = state.showThreatIndicators;
         renderThreatConsentBanner();
         renderBoard();
-
-        if (!state.roomCode) return;
-        const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
-        if (localRooms[state.roomCode]) {
-            localRooms[state.roomCode].threatConsent = nextConsent;
-            localRooms[state.roomCode].updatedAt = Date.now();
-            writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
-        }
-        if (lobbyChannel) {
-            lobbyChannel.postMessage({ type: 'room_state', code: state.roomCode, room: localRooms[state.roomCode] || { threatConsent: nextConsent } });
-        }
-        if (firestoreApi) {
-            try {
-                const { db, appId, doc, updateDoc } = firestoreApi;
-                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode), {
-                    threatConsent: nextConsent,
-                    updatedAt: Date.now()
-                });
-            } catch (e) {}
-        }
     }
 
     function bindEvents() {
         document.getElementById('dismiss-error-btn').addEventListener('click', () => document.getElementById('error-banner').classList.remove('show'));
-        document.getElementById('restart-btn').addEventListener('click', () => setMode(state.mode));
-        document.getElementById('play-again-btn').addEventListener('click', () => setMode(state.mode));
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            if (state.mode === 'community' && state.playingChallengeId) return playChallengeById(state.playingChallengeId);
+            setMode(state.mode);
+        });
+        document.getElementById('play-again-btn').addEventListener('click', () => {
+            if (state.mode === 'community' && state.playingChallengeId) return playChallengeById(state.playingChallengeId);
+            setMode(state.mode);
+        });
         document.getElementById('toggle-rules-btn').addEventListener('click', () => { closeAccountModal(); document.getElementById('rules-modal').classList.add('show'); });
         document.getElementById('close-rules-btn').addEventListener('click', () => document.getElementById('rules-modal').classList.remove('show'));
 
@@ -3132,22 +3633,39 @@
         document.getElementById('login-submit-btn').addEventListener('click', handleLoginAccount);
         document.getElementById('register-submit-btn').addEventListener('click', handleRegisterAccount);
         document.getElementById('google-signin-btn').addEventListener('click', handleGoogleSignIn);
-        document.getElementById('guest-continue-btn').addEventListener('click', () => {
-            handleSignOutAccount();
-            closeAccountModal();
-        });
+        document.getElementById('guest-continue-btn').addEventListener('click', () => { handleSignOutAccount(); closeAccountModal(); });
         document.getElementById('acc-save-name-btn').addEventListener('click', handleSaveDisplayName);
-        document.getElementById('acc-switch-btn').addEventListener('click', () => {
-            authForceFormsView = true;
-            setAuthTab('login');
-            renderAccountModalUi();
-        });
+        document.getElementById('acc-switch-btn').addEventListener('click', () => { authForceFormsView = true; setAuthTab('login'); renderAccountModalUi(); });
         document.getElementById('acc-logout-btn').addEventListener('click', handleSignOutAccount);
 
         document.getElementById('tab-pvp').addEventListener('click', () => setMode('pvp'));
         document.getElementById('tab-pve').addEventListener('click', () => setMode('pve'));
         document.getElementById('tab-online').addEventListener('click', () => setMode('online'));
+        document.getElementById('tab-missions').addEventListener('click', () => setMode('missions'));
+        document.getElementById('tab-community').addEventListener('click', () => setMode('community'));
         document.getElementById('tab-test').addEventListener('click', () => setMode('test'));
+
+        document.getElementById('ch-tool-move').addEventListener('click', () => { state.communityTool = 'play'; syncCommunityToolButtons(); });
+        document.getElementById('ch-tool-place').addEventListener('click', () => { state.communityTool = 'place'; syncCommunityToolButtons(); });
+        document.getElementById('ch-tool-delete').addEventListener('click', () => { state.communityTool = 'delete'; syncCommunityToolButtons(); });
+        document.getElementById('ch-clear-btn').addEventListener('click', () => { state.board = emptyBoard(); state.selected = null; state.actions = []; renderAll(); });
+        document.getElementById('ch-reset-btn').addEventListener('click', () => { state.board = startingBoard(); state.selected = null; state.actions = []; renderAll(); });
+        document.getElementById('ch-publish-btn').addEventListener('click', publishCurrentBoardAsChallenge);
+        document.getElementById('ch-search-input').addEventListener('input', renderChallengesList);
+        document.getElementById('ch-refresh-btn').addEventListener('click', () => { startChallengesListener(); toast('تم تحديث التحديات'); });
+        document.getElementById('ch-play-btn').addEventListener('click', () => { if (state.activeChallengeId) playChallengeById(state.activeChallengeId); });
+        document.getElementById('ch-load-builder-btn').addEventListener('click', copyChallengeToBuilder);
+        document.getElementById('ch-comment-btn').addEventListener('click', addCommentToSelectedChallenge);
+        document.getElementById('ch-comment-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addCommentToSelectedChallenge(); });
+        document.querySelectorAll('#ch-rating-stars .star-btn').forEach(btn => {
+            btn.addEventListener('click', () => rateSelectedChallenge(Number(btn.getAttribute('data-star'))));
+        });
+
+        document.querySelectorAll('#mission-section-tabs [data-msec]').forEach(btn => btn.addEventListener('click', () => { state.missionSection = btn.getAttribute('data-msec'); renderMissionsPanel(); }));
+        document.getElementById('mission-retry-btn').addEventListener('click', () => startMission(state.currentMissionId));
+        document.getElementById('mission-open-endless-btn').addEventListener('click', () => startMission('endless'));
+        document.getElementById('mission-next-btn').addEventListener('click', () => startMission(state.currentMissionId === 'endless' ? 'endless' : Math.min(100, state.currentMissionId + 1)));
+        document.getElementById('victory-next-mission-btn').addEventListener('click', () => startMission(state.currentMissionId === 'endless' ? 'endless' : Math.min(100, state.currentMissionId + 1)));
 
         document.getElementById('bot-diff').addEventListener('change', (e) => { state.botDiff = e.target.value; });
         document.getElementById('human-team').addEventListener('change', (e) => { state.humanTeam = parseInt(e.target.value, 10); setMode('pve'); });
@@ -3155,32 +3673,9 @@
 
         document.getElementById('p1-name').addEventListener('input', () => { renderAll(); sendHeartbeat(); });
         document.getElementById('p2-name').addEventListener('input', renderAll);
-        document.getElementById('opt-threat-indicators').addEventListener('change', (e) => {
-            const want = Boolean(e.target.checked);
-            if (state.mode === 'online' && state.roomCode) {
-                if (!want) {
-                    updateOnlineThreatConsent({ enabled: false, requestedBy: null, status: 'none' });
-                    toast('تم إيقاف مؤشر التهديد للطرفين');
-                    return;
-                }
-                e.target.checked = state.threatConsent.enabled;
-                if (state.threatConsent.enabled) return toast('مؤشر التهديد مفعّل بالفعل للطرفين');
-                updateOnlineThreatConsent({ enabled: false, requestedBy: state.onlineRole, status: 'pending' });
-                toast('تم إرسال طلب تفعيل مؤشر التهديد للطرف الآخر');
-                return;
-            }
-            state.showThreatIndicators = want;
-            renderBoard();
-            toast(state.showThreatIndicators ? 'تم تفعيل مؤشر التهديد للطرفين' : 'تم إيقاف مؤشر التهديد');
-        });
-        document.getElementById('accept-threat-btn').addEventListener('click', () => {
-            updateOnlineThreatConsent({ enabled: true, requestedBy: state.threatConsent.requestedBy, status: 'accepted' });
-            toast('تمت الموافقة وتفعيل مؤشر التهديد للطرفين');
-        });
-        document.getElementById('decline-threat-btn').addEventListener('click', () => {
-            updateOnlineThreatConsent({ enabled: false, requestedBy: state.threatConsent.requestedBy, status: 'declined' });
-            toast('تم رفض طلب تفعيل مؤشر التهديد');
-        });
+        document.getElementById('opt-threat-indicators').addEventListener('change', (e) => { state.showThreatIndicators = Boolean(e.target.checked); renderBoard(); });
+        document.getElementById('accept-threat-btn').addEventListener('click', () => updateOnlineThreatConsent({ enabled: true, requestedBy: state.threatConsent.requestedBy, status: 'accepted' }));
+        document.getElementById('decline-threat-btn').addEventListener('click', () => updateOnlineThreatConsent({ enabled: false, requestedBy: state.threatConsent.requestedBy, status: 'declined' }));
 
         document.getElementById('create-public-room-btn').addEventListener('click', () => createRoom('public'));
         document.getElementById('create-private-room-btn').addEventListener('click', () => createRoom('private'));
@@ -3216,83 +3711,31 @@
             else if (p.type === 'swordsman') { p.type = 'sword'; p.promoted = false; }
             else if (p.type === 'spear') { p.type = 'knight'; p.promoted = true; }
             else if (p.type === 'knight') { p.type = 'spear'; p.promoted = false; }
-            else p.promoted = !p.promoted;
             state.actions = getLegalActions(state.selected.r, state.selected.c);
             renderAll();
         });
         document.getElementById('test-switch-turn').addEventListener('click', () => { state.turn = state.turn === 0 ? 1 : 0; renderAll(); });
-        document.getElementById('ov-free-turns').addEventListener('change', (e) => {
-            state.overrides.freeTurns = Boolean(e.target.checked);
-            state.selected = null;
-            state.actions = [];
-            renderBoard();
-            toast(state.overrides.freeTurns ? 'تم تفعيل الوضع الحر بدون دور' : 'تم إرجاع نظام الأدوار');
-        });
-        document.getElementById('ov-free-move').addEventListener('change', (e) => {
-            state.overrides.freeMove = e.target.checked;
-            if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c);
-            renderBoard();
-        });
-        document.getElementById('ov-free-capture').addEventListener('change', (e) => {
-            state.overrides.freeCapture = e.target.checked;
-            if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c);
-            renderBoard();
-        });
-        document.getElementById('ov-instant-capture').addEventListener('change', (e) => {
-            state.overrides.instantCapture = e.target.checked;
-        });
-        document.getElementById('test-clear-btn').addEventListener('click', () => {
-            state.board = emptyBoard();
-            state.selected = null;
-            state.actions = [];
-            renderAll();
-        });
-        document.getElementById('test-reset-btn').addEventListener('click', () => {
-            state.board = startingBoard();
-            state.selected = null;
-            state.actions = [];
-            renderAll();
-        });
-        document.querySelectorAll('#scenario-buttons [data-scenario]').forEach(btn => {
-            btn.addEventListener('click', () => loadScenario(btn.getAttribute('data-scenario')));
-        });
+        document.getElementById('ov-free-turns').addEventListener('change', (e) => { state.overrides.freeTurns = Boolean(e.target.checked); renderBoard(); });
+        document.getElementById('ov-free-move').addEventListener('change', (e) => { state.overrides.freeMove = Boolean(e.target.checked); renderBoard(); });
+        document.getElementById('ov-free-capture').addEventListener('change', (e) => { state.overrides.freeCapture = Boolean(e.target.checked); renderBoard(); });
+        document.getElementById('ov-instant-capture').addEventListener('change', (e) => { state.overrides.instantCapture = Boolean(e.target.checked); });
+        document.getElementById('test-clear-btn').addEventListener('click', () => { state.board = emptyBoard(); renderAll(); });
+        document.getElementById('test-reset-btn').addEventListener('click', () => { state.board = startingBoard(); renderAll(); });
 
         document.querySelectorAll('[data-menu-toggle]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const group = btn.closest('.menu-group, .sub-menu-group');
-                if (group) group.classList.toggle('open');
-            });
+            btn.addEventListener('click', () => { const group = btn.closest('.menu-group, .sub-menu-group'); if (group) group.classList.toggle('open'); });
         });
 
         const topDrawer = document.getElementById('dead-top-drawer');
         const bottomDrawer = document.getElementById('dead-bottom-drawer');
         const topToggle = document.getElementById('dead-top-toggle');
         const bottomToggle = document.getElementById('dead-bottom-toggle');
-        topToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const open = !topDrawer.classList.contains('open');
-            topDrawer.classList.toggle('open', open);
-            topToggle.classList.toggle('active', open);
-            bottomDrawer.classList.remove('open');
-            bottomToggle.classList.remove('active');
-        });
-        bottomToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const open = !bottomDrawer.classList.contains('open');
-            bottomDrawer.classList.toggle('open', open);
-            bottomToggle.classList.toggle('active', open);
-            topDrawer.classList.remove('open');
-            topToggle.classList.remove('active');
-        });
+        topToggle.addEventListener('click', (e) => { e.stopPropagation(); const open = !topDrawer.classList.contains('open'); topDrawer.classList.toggle('open', open); topToggle.classList.toggle('active', open); bottomDrawer.classList.remove('open'); bottomToggle.classList.remove('active'); });
+        bottomToggle.addEventListener('click', (e) => { e.stopPropagation(); const open = !bottomDrawer.classList.contains('open'); bottomDrawer.classList.toggle('open', open); bottomToggle.classList.toggle('active', open); topDrawer.classList.remove('open'); topToggle.classList.remove('active'); });
         document.getElementById('dead-top-close').addEventListener('click', () => { topDrawer.classList.remove('open'); topToggle.classList.remove('active'); });
         document.getElementById('dead-bottom-close').addEventListener('click', () => { bottomDrawer.classList.remove('open'); bottomToggle.classList.remove('active'); });
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.player-rail')) {
-                topDrawer.classList.remove('open');
-                bottomDrawer.classList.remove('open');
-                topToggle.classList.remove('active');
-                bottomToggle.classList.remove('active');
-            }
+            if (!e.target.closest('.player-rail')) { topDrawer.classList.remove('open'); bottomDrawer.classList.remove('open'); topToggle.classList.remove('active'); bottomToggle.classList.remove('active'); }
         });
     }
 
@@ -3303,8 +3746,10 @@
         buildLabels();
         bindEvents();
         loadTeamColors();
+        loadCompletedMissions();
         renderColorPickers();
         restoreAccountSessionOnLoad();
+        startChallengesListener();
         setMode('pvp');
         initServiceWorkerSafe();
         initFirebaseSafe().then(async () => {
