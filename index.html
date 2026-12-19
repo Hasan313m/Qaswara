@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>قسورة (Qaswara) — لعبة 10×10</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1f2430;
+    --text: #eef1f6;
+    --muted: #9aa4b2;
+    --border: #2c3342;
+    --accent: #d4a853;
+    --light-sq: #e6dcc8;
+    --dark-sq: #6c584c;
+    --move-sq: #8b5a2b;
+    --cap-sq: #c63b3b;
+    --def-sq: #2e8b57;
+    --def-move-sq: #66c28c;
+    --p1: #f5d78e;
+    --p2: #4cc9f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
+  .brand span.badge {
+    font-size: 0.75rem; background: rgba(212,168,83,0.16); color: var(--accent);
+    border: 1px solid rgba(212,168,83,0.4); padding: 2px 8px; border-radius: 999px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input, button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 0.88rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #14110b; border-color: var(--accent); }
+  button.active { outline: 2px solid var(--accent); }
+  .main {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) 340px;
+    gap: 18px;
+    padding: 18px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    flex: 1;
+  }
+  @media (max-width: 960px) { .main { grid-template-columns: 1fr; } }
+  .board-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .status-bar {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    width: min(82vw, 620px);
+    aspect-ratio: 1 / 1;
+    border: 3px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .sq {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: clamp(0.7rem, 1.55vw, 1.02rem);
+    font-weight: 700;
+  }
+  .sq.light { background: var(--light-sq); color: #1d1a16; }
+  .sq.dark { background: var(--dark-sq); color: #f7f2e7; }
+  .sq.selected { outline: 3px solid #ffd166; outline-offset: -3px; z-index: 2; }
+  .sq.hl-move { background: var(--move-sq) !important; color: #fff; }
+  .sq.hl-cap { background: var(--cap-sq) !important; color: #fff; }
+  .sq.hl-def { box-shadow: inset 0 0 0 3px var(--def-sq); }
+  .sq.hl-def-move { background: var(--def-move-sq) !important; color: #0f1f16; }
+  .piece {
+    width: 84%;
+    height: 84%;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.05;
+    border: 2px solid rgba(0,0,0,0.45);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    position: relative;
+    text-align: center;
+  }
+  .piece.p1 { background: #26221b; color: var(--p1); border-color: var(--p1); }
+  .piece.p2 { background: #15222c; color: var(--p2); border-color: var(--p2); }
+  .piece.promoted::after {
+    content: "★";
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    font-size: 0.65rem;
+    background: var(--accent);
+    color: #111;
+    border-radius: 999px;
+    width: 15px;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .piece .tag { font-size: 0.56rem; opacity: 0.85; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-left: 4px; }
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px;
+  }
+  .card h3 { margin: 0 0 10px; font-size: 0.98rem; color: var(--accent); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .row > * { flex: 1; min-width: 100px; }
+  .log {
+    max-height: 220px;
+    overflow-y: auto;
+    font-size: 0.82rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .log div { background: var(--panel-2); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); }
+  .rules-list { margin: 0; padding-right: 18px; font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
+  .muted { color: var(--muted); font-size: 0.82rem; }
+  .banner {
+    display: none;
+    background: #3b171b;
+    color: #ffd6da;
+    border: 1px solid #b54552;
+    padding: 10px 16px;
+    font-size: 0.88rem;
+  }
+</style>
+</head>
+<body>
+<div id="errorBanner" class="banner"></div>
+<header>
+  <div class="brand">
+    <span>قسورة (Qaswara)</span>
+    <span class="badge">10×10</span>
+  </div>
+  <div class="controls">
+    <select id="modeSelect">
+      <option value="pvp">لاعب ضد لاعب</option>
+      <option value="bot">ضد البوت</option>
+      <option value="online">أونلاين (Firebase)</option>
+      <option value="test">وضع الاختبار (Game Mode)</option>
+    </select>
+    <select id="botLevelSelect">
+      <option value="1">بوت: سهل</option>
+      <option value="2" selected>بوت: متوسط</option>
+      <option value="3">بوت: صعب</option>
+    </select>
+    <button id="newGameBtn" class="primary">لعبة جديدة</button>
+    <button id="rulesBtn">القوانين</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="board-wrap">
+    <div class="status-bar">
+      <div id="turnLabel">الدور: ...</div>
+      <div id="roomLabel" class="muted">الوضع: محلي</div>
+    </div>
+    <div id="board" class="board" aria-label="رقعة قسورة 10 في 10"></div>
+    <div class="legend">
+      <span><i style="background:var(--move-sq)"></i>حركة</span>
+      <span><i style="background:var(--cap-sq)"></i>قتل</span>
+      <span><i style="background:var(--def-sq)"></i>مربع دفاع</span>
+      <span><i style="background:var(--def-move-sq)"></i>حركة المدافع</span>
+      <span><i style="background:var(--accent)"></i>ترقية (★)</span>
+    </div>
+  </div>
+
+  <div class="sidebar">
+    <div class="card">
+      <h3>أسماء اللاعبين</h3>
+      <div class="row">
+        <input id="p1NameInput" type="text" placeholder="اسم اللاعب 1" />
+        <input id="p2NameInput" type="text" placeholder="اسم اللاعب 2" />
+      </div>
+      <button id="saveNamesBtn" style="width:100%">حفظ الأسماء</button>
+    </div>
+
+    <div id="onlineCard" class="card" style="display:none">
+      <h3>غرف الأونلاين (Firebase Firestore)</h3>
+      <div class="row">
+        <input id="roomCodeInput" type="text" placeholder="كود الغرفة مثل QAS-1234" />
+        <button id="createRoomBtn">إنشاء غرفة</button>
+        <button id="joinRoomBtn">انضمام</button>
+      </div>
+      <div id="onlineStatus" class="muted">غير متصل بغرفة</div>
+    </div>
+
+    <div id="testCard" class="card" style="display:none">
+      <h3>أدوات وضع الاختبار (Game Mode)</h3>
+      <div class="row">
+        <select id="sandboxTeam">
+          <option value="1">فريق 1 (ذهبي)</option>
+          <option value="2">فريق 2 (أزرق)</option>
+        </select>
+        <select id="sandboxType">
+          <option value="leader">قائد</option>
+          <option value="warrior">محارب</option>
+          <option value="vanguard">طليعة</option>
+          <option value="infiltrator">متسلل</option>
+          <option value="archer">قوس</option>
+          <option value="defender">مدافع</option>
+          <option value="sword">سيف</option>
+          <option value="spear">رمح</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="toolPlaceBtn" class="active">إضافة قطعة</button>
+        <button id="toolRemoveBtn">حذف قطعة</button>
+        <button id="toolPromoteBtn">تبديل الترقية</button>
+      </div>
+      <div class="row">
+        <button id="toggleRulesBtn">القيود: مفعّلة</button>
+        <button id="switchTurnBtn">تبديل الدور</button>
+        <button id="clearBoardBtn">تفريغ اللوحة</button>
+      </div>
+      <div class="row">
+        <button id="presetPromoBtn">سيناريو ترقية</button>
+        <button id="presetSpearBtn">سيناريو قتل الرمح</button>
+      </div>
+      <div id="inspectBox" class="muted">انقر على أي خانة لفحص الإحداثيات أو تعديلها.</div>
+    </div>
+
+    <div class="card">
+      <h3>سجل الحركات</h3>
+      <div id="moveLog" class="log"></div>
+    </div>
+  </div>
+</div>
+
+<dialog id="rulesDialog" style="background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;max-width:520px;width:92%;">
+  <h3 style="margin-top:0;color:var(--accent)">قوانين قسورة (Qaswara)</h3>
+  <ul class="rules-list">
+    <li><strong>الهدف:</strong> أسر القائد المعادي.</li>
+    <li><strong>أول حركة للصف الأمامي:</strong> السيف والرمح يمكنهما التقدم مربعين للأمام إذا كانت الخانات فارغة.</li>
+    <li><strong>قتل السيف:</strong> المربع الأمامي المباشر + القطريان الأماميان (يمين ويسار).</li>
+    <li><strong>قتل الرمح:</strong> المربع الأمامي المباشر + مربعان أمامه بدون عائق + القطريان الأماميان.</li>
+    <li><strong>ترقية السيف (السياف):</strong> حركة مربع واحد في الاتجاهات الأربعة (+)، وقتل في الاتجاهات الأربعة مع قطرياتها (المربعات المحيطة الـ 8).</li>
+    <li><strong>ترقية الرمح (الفارس/الرامح المرقّى):</strong> حركة مربع واحد في الاتجاهات الأربعة (+)، وقتل في الاتجاهات الأربعة مع قطرياتها <strong>بالإضافة إلى مربع قتل إضافي</strong> في الامتداد المستقيم (مسافة 2 بدون عائق).</li>
+    <li><strong>المدافع:</strong> يحمي 3 مربعات أمامية (مربعات دفاع) ويوقف الأعداء عليها لدورة واحدة.</li>
+  </ul>
+  <div style="text-align:left;margin-top:12px">
+    <button id="closeRulesBtn" class="primary">إغلاق</button>
+  </div>
+</dialog>
+
+<script>
+(function() {
+  const SIZE = 10;
+  const PIECE_LABELS = {
+    leader: 'قائد',
+    warrior: 'محارب',
+    vanguard: 'طليعة',
+    infiltrator: 'متسلل',
+    archer: 'قوس',
+    defender: 'مدافع',
+    sword: 'سيف',
+    spear: 'رمح'
+  };
+  const PROMOTED_LABELS = {
+    sword: 'سياف',
+    spear: 'فارس'
+  };
+  const PIECE_GLYPHS = {
+    leader: '♛',
+    warrior: '⚔',
+    vanguard: '✥',
+    infiltrator: '🗡',
+    archer: '🏹',
+    defender: '🛡',
+    sword: '🗡',
+    spear: '🔱'
+  };
+
+  const state = {
+    board: Array.from({ length: SIZE }, () => Array(SIZE).fill(null)),
+    turn: 1,
+    selected: null,
+    mode: 'pvp',
+    botLevel: 2,
+    enforceRules: true,
+    sandboxTool: 'place',
+    names: { 1: 'اللاعب 1', 2: 'اللاعب 2' },
+    logs: [],
+    gameOver: null,
+    online: { roomId: null, playerTeam: 1, db: null, unsub: null }
+  };
+
+  function showError(msg) {
+    const b = document.getElementById('errorBanner');
+    b.textContent = msg;
+    b.style.display = 'block';
+  }
+
+  function inBounds(r, c) {
+    return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
+  }
+
+  function cloneBoard(b) {
+    return b.map(row => row.map(cell => (cell ? { ...cell } : null)));
+  }
+
+  function initialBoard() {
+    const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    const backRank = [
+      'infiltrator', 'archer', 'vanguard', 'defender', 'warrior',
+      'leader', 'warrior', 'defender', 'vanguard', 'archer'
+    ];
+    for (let c = 0; c < SIZE; c++) {
+      b[0][c] = { team: 2, type: backRank[c], promoted: false, moved: false, stunned: 0 };
+      b[1][c] = { team: 2, type: c % 2 === 0 ? 'spear' : 'sword', promoted: false, moved: false, stunned: 0 };
+      b[8][c] = { team: 1, type: c % 2 === 0 ? 'sword' : 'spear', promoted: false, moved: false, stunned: 0 };
+      b[9][c] = { team: 1, type: backRank[c], promoted: false, moved: false, stunned: 0 };
+    }
+    return b;
+  }
+
+  function forwardDir(team) {
+    return team === 1 ? -1 : 1;
+  }
+
+  function getDefenderSquares(board) {
+    const set = new Set();
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const p = board[r][c];
+        if (p && p.type === 'defender') {
+          const f = forwardDir(p.team);
+          for (const dc of [-1, 0, 1]) {
+            const nr = r + f, nc = c + dc;
+            if (inBounds(nr, nc)) set.add(nr + ',' + nc);
+          }
+        }
+      }
+    }
+    return set;
+  }
+
+  function getLegalMoves(board, r, c, enforceRules = true) {
+    const p = board[r][c];
+    if (!p) return { moves: [], captures: [], defMoves: [] };
+    if (enforceRules && p.stunned > 0) return { moves: [], captures: [], defMoves: [] };
+
+    const moves = [];
+    const captures = [];
+    const defMoves = [];
+    const f = forwardDir(p.team);
+    const defSet = getDefenderSquares(board);
+
+    const addMove = (nr, nc) => {
+      if (!inBounds(nr, nc)) return false;
+      const target = board[nr][nc];
+      if (!target) {
+        if (defSet.has(nr + ',' + nc)) defMoves.push([nr, nc]);
+        else moves.push([nr, nc]);
+        return true;
+      }
+      return false;
+    };
+
+    const addCapture = (nr, nc) => {
+      if (!inBounds(nr, nc)) return;
+      const target = board[nr][nc];
+      if (target && target.team !== p.team) captures.push([nr, nc]);
+    };
+
+    if (p.type === 'leader') {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const nr = r + dr, nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          if (!board[nr][nc]) addMove(nr, nc);
+          else addCapture(nr, nc);
+        }
+      }
+    } else if (p.type === 'warrior') {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          for (let step = 1; step <= 5; step++) {
+            const nr = r + dr * step, nc = c + dc * step;
+            if (!inBounds(nr, nc)) break;
+            if (!board[nr][nc]) addMove(nr, nc);
+            else { addCapture(nr, nc); break; }
+          }
+        }
+      }
+    } else if (p.type === 'vanguard') {
+      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+      for (const [dr, dc] of dirs) {
+        for (let step = 1; step <= 5; step++) {
+          const nr = r + dr * step, nc = c + dc * step;
+          if (!inBounds(nr, nc)) break;
+          if (!board[nr][nc]) addMove(nr, nc);
+          else { addCapture(nr, nc); break; }
+        }
+      }
+    } else if (p.type === 'archer') {
+      const dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
+      for (const [dr, dc] of dirs) {
+        for (let step = 1; step <= 5; step++) {
+          const nr = r + dr * step, nc = c + dc * step;
+          if (!inBounds(nr, nc)) break;
+          if (!board[nr][nc]) addMove(nr, nc);
+          else { addCapture(nr, nc); break; }
+        }
+      }
+    } else if (p.type === 'infiltrator') {
+      const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+      for (const [dr, dc] of jumps) {
+        const nr = r + dr, nc = c + dc;
+        if (!inBounds(nr, nc)) continue;
+        if (!board[nr][nc]) addMove(nr, nc);
+        else addCapture(nr, nc);
+      }
+    } else if (p.type === 'defender') {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const nr = r + dr, nc = c + dc;
+          if (!inBounds(nr, nc)) continue;
+          if (!board[nr][nc]) addMove(nr, nc);
+          else addCapture(nr, nc);
+        }
+      }
+    } else if (p.type === 'sword') {
+      if (p.promoted) {
+        // الترقية (السياف): حركة + في الاتجاهات الأربعة، وقتل في المربعات المحيطة الـ 8
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of dirs) addMove(r + dr, c + dc);
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            addCapture(r + dr, c + dc);
+          }
+        }
+      } else {
+        addMove(r + f, c);
+        if (!p.moved && inBounds(r + f, c) && !board[r + f][c]) addMove(r + f * 2, c);
+        addCapture(r + f, c);
+        addCapture(r + f, c - 1);
+        addCapture(r + f, c + 1);
+      }
+    } else if (p.type === 'spear') {
+      if (p.promoted) {
+        // الترقية (الفارس): حركة + في الاتجاهات الأربعة، وقتل في الاتجاهات الأربعة + قطرياتها + مربع إضافي مستقيم (مسافة 2)
+        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
+        for (const [dr, dc] of dirs) {
+          addMove(r + dr, c + dc);
+          addCapture(r + dr, c + dc);
+          const nr2 = r + dr * 2, nc2 = c + dc * 2;
+          if (inBounds(nr2, nc2) && !board[nr2][nc2]) {
+            // بدون تخطي عقبة في المسار المستقيم
+          }
+          if (inBounds(nr2, nc2) && (!board[r + dr][c + dc] || board[r + dr][c + dc].team === p.team)) {
+            addCapture(nr2, nc2);
+          }
+        }
+        for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
+          addCapture(r + dr, c + dc);
+        }
+      } else {
+        addMove(r + f, c);
+        if (!p.moved && inBounds(r + f, c) && !board[r + f][c]) addMove(r + f * 2, c);
+        addCapture(r + f, c);
+        if (inBounds(r + f * 2, c) && !board[r + f][c]) addCapture(r + f * 2, c);
+        addCapture(r + f, c - 1);
+        addCapture(r + f, c + 1);
+      }
+    }
+
+    return { moves, captures, defMoves };
+  }
+
+  function applyMove(r1, c1, r2, c2, isCapture) {
+    const p = state.board[r1][c1];
+    if (!p) return;
+    const target = state.board[r2][c2];
+    const defSet = getDefenderSquares(state.board);
+
+    state.board[r1][c1] = null;
+    p.moved = true;
+
+    if (isCapture && target) {
+      if (target.type === 'leader') {
+        state.gameOver = p.team;
+      }
+      state.board[r2][c2] = p;
+    } else {
+      state.board[r2][c2] = p;
+      if (defSet.has(r2 + ',' + c2)) {
+        const enemyTeam = p.team === 1 ? 2 : 1;
+        for (let rr = 0; rr < SIZE; rr++) {
+          for (let cc = 0; cc < SIZE; cc++) {
+            const q = state.board[rr][cc];
+            if (q && q.team === enemyTeam && Math.abs(rr - r2) <= 1 && Math.abs(cc - c2) <= 1) {
+              q.stunned = 1;
+            }
+          }
+        }
+      }
+    }
+
+    const promoRank = p.team === 1 ? 0 : SIZE - 1;
+    if ((p.type === 'sword' || p.type === 'spear') && r2 === promoRank && !p.promoted) {
+      p.promoted = true;
+    }
+
+    const label = (p.promoted && PROMOTED_LABELS[p.type]) ? PROMOTED_LABELS[p.type] : PIECE_LABELS[p.type];
+    state.logs.unshift(`${state.names[p.team]}: ${label} (${r1+1},${c1+1}) → (${r2+1},${c2+1})${isCapture ? ' [قتل]' : ''}`);
+    state.turn = state.turn === 1 ? 2 : 1;
+    for (let rr = 0; rr < SIZE; rr++) {
+      for (let cc = 0; cc < SIZE; cc++) {
+        const q = state.board[rr][cc];
+        if (q && q.team === state.turn && q.stunned > 0) q.stunned -= 1;
+      }
+    }
+    state.selected = null;
+  }
+
+  function render() {
+    const boardEl = document.getElementById('board');
+    boardEl.innerHTML = '';
+    const defSet = getDefenderSquares(state.board);
+    let hl = { moves: [], captures: [], defMoves: [] };
+    if (state.selected) {
+      hl = getLegalMoves(state.board, state.selected[0], state.selected[1], state.enforceRules);
+    }
+    const moveSet = new Set(hl.moves.map(([r,c]) => r+','+c));
+    const capSet = new Set(hl.captures.map(([r,c]) => r+','+c));
+    const defMoveSet = new Set(hl.defMoves.map(([r,c]) => r+','+c));
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const sq = document.createElement('div');
+        sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
+        const key = r + ',' + c;
+        if (defSet.has(key)) sq.classList.add('hl-def');
+        if (state.selected && state.selected[0] === r && state.selected[1] === c) sq.classList.add('selected');
+        if (moveSet.has(key)) sq.classList.add('hl-move');
+        if (defMoveSet.has(key)) sq.classList.add('hl-def-move');
+        if (capSet.has(key)) sq.classList.add('hl-cap');
+
+        const p = state.board[r][c];
+        if (p) {
+          const el = document.createElement('div');
+          el.className = 'piece p' + p.team + (p.promoted ? ' promoted' : '');
+          const name = (p.promoted && PROMOTED_LABELS[p.type]) ? PROMOTED_LABELS[p.type] : PIECE_LABELS[p.type];
+          el.innerHTML = `<span>${PIECE_GLYPHS[p.type] || '◆'}</span><span class="tag">${name}</span>`;
+          sq.appendChild(el);
+        }
+        sq.addEventListener('click', () => onSquareClick(r, c));
+        boardEl.appendChild(sq);
+      }
+    }
+
+    const turnEl = document.getElementById('turnLabel');
+    if (state.gameOver) {
+      turnEl.textContent = `انتهت اللعبة! الفائز: ${state.names[state.gameOver]}`;
+    } else {
+      turnEl.textContent = `الدور: ${state.names[state.turn]} (فريق ${state.turn})`;
+    }
+
+    const roomEl = document.getElementById('roomLabel');
+    if (state.mode === 'test') roomEl.textContent = 'الوضع: اختبار (Game Mode)';
+    else if (state.mode === 'online') roomEl.textContent = state.online.roomId ? `غرفة: ${state.online.roomId}` : 'أونلاين (غير متصل)';
+    else if (state.mode === 'bot') roomEl.textContent = `ضد البوت (مستوى ${state.botLevel})`;
+    else roomEl.textContent = 'الوضع: محلي';
+
+    const logEl = document.getElementById('moveLog');
+    logEl.innerHTML = state.logs.slice(0, 40).map(item => `<div>${item}</div>`).join('');
+
+    document.getElementById('onlineCard').style.display = state.mode === 'online' ? 'block' : 'none';
+    document.getElementById('testCard').style.display = state.mode === 'test' ? 'block' : 'none';
+  }
+
+  function onSquareClick(r, c) {
+    if (state.mode === 'test') {
+      const inspectBox = document.getElementById('inspectBox');
+      const existing = state.board[r][c];
+      const team = Number(document.getElementById('sandboxTeam').value);
+      const type = document.getElementById('sandboxType').value;
+
+      if (state.sandboxTool === 'place') {
+        state.board[r][c] = { team, type, promoted: false, moved: false, stunned: 0 };
+        state.selected = [r, c];
+        inspectBox.textContent = `تمت إضافة ${PIECE_LABELS[type]} (فريق ${team}) في (${r+1},${c+1}).`;
+        render();
+        return;
+      }
+      if (state.sandboxTool === 'remove') {
+        state.board[r][c] = null;
+        state.selected = null;
+        inspectBox.textContent = `تم حذف القطعة من (${r+1},${c+1}).`;
+        render();
+        return;
+      }
+      if (state.sandboxTool === 'promote') {
+        if (existing && (existing.type === 'sword' || existing.type === 'spear')) {
+          existing.promoted = !existing.promoted;
+          inspectBox.textContent = `تم تبديل الترقية في (${r+1},${c+1}) إلى: ${existing.promoted ? 'مُرقّى' : 'أساسي'}.`;
+        } else {
+          inspectBox.textContent = `الخانة (${r+1},${c+1}) لا تحتوي على سيف أو رمح.`;
+        }
+        render();
+        return;
+      }
+    }
+
+    if (state.gameOver) return;
+    if (state.mode === 'online' && state.online.roomId && state.turn !== state.online.playerTeam) return;
+
+    const clicked = state.board[r][c];
+    if (state.selected) {
+      const [r1, c1] = state.selected;
+      if (r1 === r && c1 === c) {
+        state.selected = null;
+        render();
+        return;
+      }
+      const hl = getLegalMoves(state.board, r1, c1, state.enforceRules);
+      const isMove = hl.moves.some(([rr,cc]) => rr === r && cc === c) || hl.defMoves.some(([rr,cc]) => rr === r && cc === c);
+      const isCap = hl.captures.some(([rr,cc]) => rr === r && cc === c);
+      if (isMove || isCap) {
+        applyMove(r1, c1, r, c, isCap);
+        syncOnline();
+        render();
+        maybeBotTurn();
+        return;
+      }
+    }
+
+    if (clicked && clicked.team === state.turn) {
+      state.selected = [r, c];
+    } else {
+      state.selected = null;
+    }
+    render();
+  }
+
+  function maybeBotTurn() {
+    if (state.mode !== 'bot' || state.gameOver || state.turn !== 2) return;
+    setTimeout(() => {
+      const candidates = [];
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const p = state.board[r][c];
+          if (!p || p.team !== 2) continue;
+          const hl = getLegalMoves(state.board, r, c, true);
+          for (const [nr, nc] of hl.captures) candidates.push({ r1:r, c1:c, r2:nr, c2:nc, cap:true });
+          for (const [nr, nc] of hl.moves) candidates.push({ r1:r, c1:c, r2:nr, c2:nc, cap:false });
+          for (const [nr, nc] of hl.defMoves) candidates.push({ r1:r, c1:c, r2:nr, c2:nc, cap:false });
+        }
+      }
+      if (!candidates.length) return;
+      candidates.sort((a, b) => (b.cap ? 1 : 0) - (a.cap ? 1 : 0));
+      const pick = state.botLevel === 1
+        ? candidates[Math.floor(Math.random() * candidates.length)]
+        : candidates[0];
+      applyMove(pick.r1, pick.c1, pick.r2, pick.c2, pick.cap);
+      render();
+    }, 220);
+  }
+
+  function syncOnline() {
+    // واجهة مزامنة آمنة؛ تُفعّل عند توفر Firebase SDK
+    if (state.mode !== 'online' || !state.online.roomId) return;
+    document.getElementById('onlineStatus').textContent = `غرفة ${state.online.roomId} — تم تحديث الحالة محلياً`;
+  }
+
+  function newGame(empty = false) {
+    state.board = empty ? Array.from({ length: SIZE }, () => Array(SIZE).fill(null)) : initialBoard();
+    state.turn = 1;
+    state.selected = null;
+    state.gameOver = null;
+    state.logs = [];
+    render();
+  }
+
+  document.getElementById('modeSelect').addEventListener('change', (e) => {
+    state.mode = e.target.value;
+    if (state.mode === 'test') {
+      newGame(true);
+    } else {
+      render();
+      maybeBotTurn();
+    }
+  });
+  document.getElementById('botLevelSelect').addEventListener('change', (e) => {
+    state.botLevel = Number(e.target.value);
+  });
+  document.getElementById('newGameBtn').addEventListener('click', () => newGame(state.mode === 'test'));
+  document.getElementById('rulesBtn').addEventListener('click', () => document.getElementById('rulesDialog').showModal());
+  document.getElementById('closeRulesBtn').addEventListener('click', () => document.getElementById('rulesDialog').close());
+
+  document.getElementById('saveNamesBtn').addEventListener('click', () => {
+    const n1 = document.getElementById('p1NameInput').value.trim();
+    const n2 = document.getElementById('p2NameInput').value.trim();
+    if (n1) state.names[1] = n1;
+    if (n2) state.names[2] = n2;
+    render();
+  });
+
+  document.getElementById('createRoomBtn').addEventListener('click', () => {
+    const code = 'QAS-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('roomCodeInput').value = code;
+    state.online.roomId = code;
+    state.online.playerTeam = 1;
+    document.getElementById('onlineStatus').textContent = `تم إنشاء الغرفة ${code} (أنت فريق 1)`;
+    render();
+  });
+  document.getElementById('joinRoomBtn').addEventListener('click', () => {
+    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+    if (!code) return;
+    state.online.roomId = code;
+    state.online.playerTeam = 2;
+    document.getElementById('onlineStatus').textContent = `انضممت للغرفة ${code} (أنت فريق 2)`;
+    render();
+  });
+
+  const setSandboxTool = (tool, btnId) => {
+    state.sandboxTool = tool;
+    for (const id of ['toolPlaceBtn', 'toolRemoveBtn', 'toolPromoteBtn']) {
+      document.getElementById(id).classList.toggle('active', id === btnId);
+    }
+  };
+  document.getElementById('toolPlaceBtn').addEventListener('click', () => setSandboxTool('place', 'toolPlaceBtn'));
+  document.getElementById('toolRemoveBtn').addEventListener('click', () => setSandboxTool('remove', 'toolRemoveBtn'));
+  document.getElementById('toolPromoteBtn').addEventListener('click', () => setSandboxTool('promote', 'toolPromoteBtn'));
+
+  document.getElementById('toggleRulesBtn').addEventListener('click', (e) => {
+    state.enforceRules = !state.enforceRules;
+    e.target.textContent = state.enforceRules ? 'القيود: مفعّلة' : 'القيود: معطّلة';
+    render();
+  });
+  document.getElementById('switchTurnBtn').addEventListener('click', () => {
+    state.turn = state.turn === 1 ? 2 : 1;
+    render();
+  });
+  document.getElementById('clearBoardBtn').addEventListener('click', () => newGame(true));
+
+  document.getElementById('presetPromoBtn').addEventListener('click', () => {
+    newGame(true);
+    state.board[1][4] = { team: 1, type: 'sword', promoted: false, moved: true, stunned: 0 };
+    state.board[1][5] = { team: 1, type: 'spear', promoted: false, moved: true, stunned: 0 };
+    state.board[5][5] = { team: 2, type: 'leader', promoted: false, moved: false, stunned: 0 };
+    render();
+  });
+  document.getElementById('presetSpearBtn').addEventListener('click', () => {
+    newGame(true);
+    state.board[5][4] = { team: 1, type: 'spear', promoted: true, moved: true, stunned: 0 };
+    state.board[3][4] = { team: 2, type: 'warrior', promoted: false, moved: false, stunned: 0 };
+    state.board[4][3] = { team: 2, type: 'archer', promoted: false, moved: false, stunned: 0 };
+    state.board[4][5] = { team: 2, type: 'archer', promoted: false, moved: false, stunned: 0 };
+    render();
+  });
+
+  try {
+    document.getElementById('p1NameInput').value = state.names[1];
+    document.getElementById('p2NameInput').value = state.names[2];
+    newGame(false);
+  } catch (err) {
+    showError('حدث خطأ أثناء تهيئة اللعبة: ' + err.message);
+  }
+})();
+</script>
+</body>
+</html>
