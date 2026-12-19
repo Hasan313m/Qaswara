@@ -222,6 +222,17 @@
         .piece-p1 { background: linear-gradient(145deg, #b91c1c, #450a0a); color: #fef2f2; border: 1.5px solid #fca5a5; }
         .piece-promoted { box-shadow: 0 0 10px rgba(250, 204, 21, 0.85), 0 3px 6px rgba(0, 0, 0, 0.6); }
         .piece-badge { position: absolute; top: 2px; left: 3px; font-size: 9px; line-height: 1; background: rgba(0, 0, 0, 0.72); color: #fde047; padding: 1px 3px; border-radius: 4px; }
+        .piece-threatened {
+            box-shadow: 0 0 0 1.5px rgba(239, 68, 68, 0.58), 0 0 5px rgba(239, 68, 68, 0.28) !important;
+        }
+        .cell-threat-source::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.28);
+            pointer-events: none;
+            z-index: 1;
+        }
         .piece-icon { font-size: clamp(11px, 1.8vw, 17px); line-height: 1; }
         .piece-name { font-size: clamp(8px, 1.2vw, 11px); line-height: 1.1; margin-top: 1px; white-space: nowrap; }
 
@@ -414,6 +425,12 @@
                     <label for="p2-name">اسم الفريق الثاني (الداكن):</label>
                     <input id="p2-name" type="text" maxlength="20" placeholder="الداكن">
                 </div>
+                <div class="overrides-box" style="margin-bottom:10px;">
+                    <label title="يُعرض إشعار أحمر على القطع المهددة بالقتل للطرفين إذا فُعّل قبل أو أثناء المباراة">
+                        <input id="opt-threat-indicators" type="checkbox">
+                        <span>🎯 إظهار مؤشر التهديد (القطع المهددة بالقتل للطرفين)</span>
+                    </label>
+                </div>
 
                 <div class="mode-tabs">
                     <button id="tab-pvp" class="btn btn-active-tab">محلي</button>
@@ -516,6 +533,7 @@
                         <button id="test-switch-turn" class="btn btn-ghost">تبديل الدور</button>
                     </div>
                     <div class="overrides-box">
+                        <label><input id="ov-free-turns" type="checkbox"> وضع حر بدون دور (تحريك أي فريق)</label>
                         <label><input id="ov-free-move" type="checkbox"> حركة حرة (أي مربع فارغ)</label>
                         <label><input id="ov-free-capture" type="checkbox"> قتل حر (أي قطعة معادية)</label>
                         <label><input id="ov-instant-capture" type="checkbox"> قتل فوري عند النقر على عدو</label>
@@ -1249,6 +1267,24 @@
         toast('تم تسجيل الخروج؛ عدت إلى هوية الزائر Q-XXXX');
     }
 
+    function showVictoryModalForTeam(winnerTeam, winnerLabel) {
+        const titleEl = document.getElementById('victory-title');
+        const descEl = document.getElementById('victory-desc');
+        if (state.mode === 'online' && state.roomCode) {
+            const iWon = winnerTeam === state.onlineRole;
+            titleEl.textContent = iWon ? '🏆 انتصرت أنت!' : '💔 لقد خسرت!';
+            descEl.textContent = iWon ? 'أنت الفائز في هذه المباراة — تم أسر قائد الخصم.' : 'خسرت هذه الجولة — تم أسر قائدك.';
+        } else if (state.mode === 'pve') {
+            const iWon = winnerTeam === state.humanTeam;
+            titleEl.textContent = iWon ? '🏆 انتصرت!' : '💔 خسر فريقك!';
+            descEl.textContent = iWon ? 'تم أسر قائد البوت.' : 'تم أسر قائدك.';
+        } else {
+            titleEl.textContent = `فاز ${winnerLabel || teamName(winnerTeam)}!`;
+            descEl.textContent = 'تم أسر قائد الخصم.';
+        }
+        document.getElementById('victory-modal').classList.add('show');
+    }
+
     async function recordMatchOutcome(winnerTeam) {
         if (state.mode === 'test') return;
         let isWin = false;
@@ -1260,8 +1296,7 @@
             isWin = winnerTeam === state.onlineRole;
             isLoss = !isWin;
         } else {
-            isWin = winnerTeam === 0;
-            isLoss = winnerTeam === 1;
+            return;
         }
 
         if (!accountState.user) loadGuestAccountState();
@@ -1347,9 +1382,10 @@
         board: [], turn: 0, selected: null, actions: [], lastMove: null, inspected: null,
         captured: [[], []], logs: [], gameOver: false, mode: 'pvp', botDiff: 'medium',
         humanTeam: 0, botThinking: false, testTool: 'play',
-        overrides: { freeMove: false, freeCapture: false, instantCapture: false },
+        overrides: { freeTurns: false, freeMove: false, freeCapture: false, instantCapture: false },
         roomCode: null, roomVisibility: 'public', onlineRole: 0, onlineConnected: false,
-        usingLocalLobby: true, publicRooms: [], onlineCount: 1
+        usingLocalLobby: true, publicRooms: [], onlineCount: 1, winnerTeam: null, matchRecorded: false,
+        showThreatIndicators: false
     };
 
     let botTimer = null;
@@ -1526,10 +1562,11 @@
             }
             case 'sword': {
                 const r1 = r + dir;
+                const homeRow = team === 0 ? 8 : 1;
                 if (inBounds(r1, c) && !state.board[r1][c]) {
                     res.push({ r: r1, c, kind: 'move' });
                     const r2 = r + dir * 2;
-                    if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && inBounds(r2, c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
+                    if (!p.hasMoved && r === homeRow && !enemyDef.has(r1 + ',' + c) && inBounds(r2, c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
                 }
                 for (const [nr, nc] of [[r1, c], [r1, c - 1], [r1, c + 1]]) {
                     if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
@@ -1554,7 +1591,8 @@
                         res.push({ r: r1, c, kind: 'move' });
                         const r2 = r + dir * 2;
                         if (inBounds(r2, c)) {
-                            if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
+                            const homeRow = team === 0 ? 8 : 1;
+                    if (!p.hasMoved && r === homeRow && !enemyDef.has(r1 + ',' + c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
                             else if (state.board[r2][c] && state.board[r2][c].team === enemy) res.push({ r: r2, c, kind: 'attack' });
                         }
                     } else if (state.board[r1][c].team === enemy) res.push({ r: r1, c, kind: 'attack' });
@@ -1619,16 +1657,18 @@
 
         if (capturedLeader && state.mode !== 'test') {
             state.gameOver = true;
+            state.winnerTeam = piece.team;
+            state.matchRecorded = true;
             recordMatchOutcome(piece.team);
             renderAll();
-            document.getElementById('victory-title').textContent = `فاز ${actorName}!`;
-            document.getElementById('victory-desc').textContent = 'تم أسر قائد الخصم.';
-            document.getElementById('victory-modal').classList.add('show');
+            showVictoryModalForTeam(piece.team, actorName);
             syncRoomState();
             return;
         }
 
-        state.turn = state.turn === 0 ? 1 : 0;
+        if (!(state.mode === 'test' && state.overrides.freeTurns)) {
+            state.turn = state.turn === 0 ? 1 : 0;
+        }
         renderAll();
         syncRoomState();
         scheduleBot();
@@ -1678,7 +1718,8 @@
             if (found) { executeMove(state.selected.r, state.selected.c, found); return; }
         }
         const cellPiece = state.board[r][c];
-        if (cellPiece && cellPiece.team === state.turn) {
+        const canSelectAnyTeam = state.mode === 'test' && state.overrides.freeTurns;
+        if (cellPiece && (cellPiece.team === state.turn || canSelectAnyTeam)) {
             state.selected = { r, c };
             state.actions = getLegalActions(r, c);
         } else {
@@ -2042,10 +2083,17 @@
         state.lastMove = d.lastMove || null;
         if (d.captured) state.captured = JSON.parse(d.captured);
         state.logs = d.logs || [];
+        const wasGameOver = state.gameOver;
         state.gameOver = Boolean(d.gameOver);
+        state.winnerTeam = (d.winnerTeam === 0 || d.winnerTeam === 1) ? d.winnerTeam : null;
         state.selected = null;
         state.actions = [];
         renderAll();
+        if (state.gameOver && !wasGameOver && !state.matchRecorded && state.winnerTeam !== null) {
+            state.matchRecorded = true;
+            recordMatchOutcome(state.winnerTeam);
+            showVictoryModalForTeam(state.winnerTeam, state.winnerTeam === 0 ? (d.hostName || 'المضيف') : 'الضيف');
+        }
     }
 
     function subscribeRoom(code) {
@@ -2091,6 +2139,7 @@
             captured: JSON.stringify(state.captured),
             logs: state.logs,
             gameOver: false,
+            winnerTeam: null,
             updatedAt: Date.now()
         };
 
@@ -2212,6 +2261,7 @@
             captured: JSON.stringify(state.captured),
             logs: state.logs.slice(0, 40),
             gameOver: state.gameOver,
+            winnerTeam: state.winnerTeam,
             updatedAt: Date.now()
         };
         const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
@@ -2306,21 +2356,57 @@
         const cl = document.getElementById('col-labels');
         rl.innerHTML = '';
         cl.innerHTML = '';
-        for (let r = 0; r < 10; r++) {
+        const flip = isBoardFlipped();
+        for (let i = 0; i < 10; i++) {
+            const r = flip ? (9 - i) : i;
             const s = document.createElement('span');
             s.textContent = String(10 - r);
             rl.appendChild(s);
         }
-        for (let c = 0; c < 10; c++) {
+        for (let i = 0; i < 10; i++) {
+            const c = flip ? (9 - i) : i;
             const s = document.createElement('span');
             s.textContent = COLS[c];
             cl.appendChild(s);
         }
     }
 
+    function isBoardFlipped() {
+        return state.mode === 'online' && Boolean(state.roomCode) && state.onlineRole === 1;
+    }
+
+    function computeThreatMap() {
+        const threatened = new Map(); // "r,c" -> array of attacker labels
+        const attackers = new Set();  // "r,c" -> pieces that can capture an enemy
+        if (!state.showThreatIndicators) return { threatened, attackers };
+
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 10; c++) {
+                const p = state.board[r][c];
+                if (!p) continue;
+                const acts = getLegalActions(r, c);
+                for (const act of acts) {
+                    if (act.kind === 'attack') {
+                        const target = state.board[act.r][act.c];
+                        if (target && target.team !== p.team) {
+                            const tKey = act.r + ',' + act.c;
+                            if (!threatened.has(tKey)) threatened.set(tKey, []);
+                            threatened.get(tKey).push(PIECE_META[p.type]?.label || p.type);
+                            attackers.add(r + ',' + c);
+                        }
+                    }
+                }
+            }
+        }
+        return { threatened, attackers };
+    }
+
     function renderBoard() {
+        buildLabels();
         const boardEl = document.getElementById('board');
         boardEl.innerHTML = '';
+        const flip = isBoardFlipped();
+        const { threatened, attackers } = computeThreatMap();
         const defSet = new Set();
         if (state.selected) {
             const sp = state.board[state.selected.r][state.selected.c];
@@ -2331,8 +2417,10 @@
                 }
             }
         }
-        for (let r = 0; r < 10; r++) {
-            for (let c = 0; c < 10; c++) {
+        for (let vr = 0; vr < 10; vr++) {
+            for (let vc = 0; vc < 10; vc++) {
+                const r = flip ? (9 - vr) : vr;
+                const c = flip ? (9 - vc) : vc;
                 const cell = document.createElement('div');
                 cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'cell-light' : 'cell-dark');
                 if (state.lastMove && ((state.lastMove.fr === r && state.lastMove.fc === c) || (state.lastMove.tr === r && state.lastMove.tc === c))) {
@@ -2349,10 +2437,17 @@
                     cell.classList.add(act.kind === 'attack' ? 'hl-attack' : act.kind === 'defense-move' ? 'hl-defense-move' : 'hl-move');
                 }
                 const p = state.board[r][c];
+                const coordKey = r + ',' + c;
+                if (state.showThreatIndicators && attackers.has(coordKey)) {
+                    cell.classList.add('cell-threat-source');
+                }
                 if (p) {
                     const meta = PIECE_META[p.type] || { label: p.type, icon: '●' };
                     const pDiv = document.createElement('div');
-                    pDiv.className = `piece piece-p${p.team}` + (p.promoted ? ' piece-promoted' : '');
+                    const threatSources = state.showThreatIndicators ? threatened.get(coordKey) : null;
+                    const isThreatened = Boolean(threatSources && threatSources.length);
+                    pDiv.className = `piece piece-p${p.team}` + (p.promoted ? ' piece-promoted' : '') + (isThreatened ? ' piece-threatened' : '');
+                    if (isThreatened) pDiv.title = `مهدد بواسطة: ${threatSources.join('، ')}`;
                     pDiv.innerHTML = `${p.promoted ? '<span class="piece-badge">★</span>' : ''}<span class="piece-icon">${meta.icon}</span><span class="piece-name">${meta.label}</span>`;
                     cell.appendChild(pDiv);
                 }
@@ -2398,6 +2493,8 @@
         state.selected = null;
         state.actions = [];
         state.gameOver = false;
+        state.winnerTeam = null;
+        state.matchRecorded = false;
         state.captured = [[], []];
         state.logs = [];
         document.getElementById('victory-modal').classList.remove('show');
@@ -2463,6 +2560,11 @@
 
         document.getElementById('p1-name').addEventListener('input', () => { renderAll(); sendHeartbeat(); });
         document.getElementById('p2-name').addEventListener('input', renderAll);
+        document.getElementById('opt-threat-indicators').addEventListener('change', (e) => {
+            state.showThreatIndicators = Boolean(e.target.checked);
+            renderBoard();
+            toast(state.showThreatIndicators ? 'تم تفعيل مؤشر التهديد للطرفين' : 'تم إيقاف مؤشر التهديد');
+        });
 
         document.getElementById('create-public-room-btn').addEventListener('click', () => createRoom('public'));
         document.getElementById('create-private-room-btn').addEventListener('click', () => createRoom('private'));
@@ -2503,6 +2605,13 @@
             renderAll();
         });
         document.getElementById('test-switch-turn').addEventListener('click', () => { state.turn = state.turn === 0 ? 1 : 0; renderAll(); });
+        document.getElementById('ov-free-turns').addEventListener('change', (e) => {
+            state.overrides.freeTurns = Boolean(e.target.checked);
+            state.selected = null;
+            state.actions = [];
+            renderBoard();
+            toast(state.overrides.freeTurns ? 'تم تفعيل الوضع الحر بدون دور' : 'تم إرجاع نظام الأدوار');
+        });
         document.getElementById('ov-free-move').addEventListener('change', (e) => {
             state.overrides.freeMove = e.target.checked;
             if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c);
