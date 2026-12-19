@@ -447,6 +447,12 @@
                         <span>المصدر: <strong id="online-backend-label">محلي/تجريبي</strong></span>
                         <span id="online-count-chip" class="online-count-chip">🟢 1 أونلاين</span>
                     </div>
+                    <div id="online-diag-box" class="inspector-box" style="border-color:rgba(56,189,248,0.5);">
+                        <div>حالة السيرفر: <strong id="diag-server-status">جاري الفحص...</strong></div>
+                        <div>UID / Auth: <span id="diag-auth-info" style="user-select:all;">---</span></div>
+                        <div>المسار: <span id="diag-path-info" style="user-select:all;">---</span></div>
+                        <div>آخر خطأ: <strong id="diag-last-error" style="color:#fca5a5;">لا يوجد</strong></div>
+                    </div>
 
                     <div class="row-2">
                         <button id="create-public-room-btn" class="btn btn-emerald">غرفة عامة</button>
@@ -1753,8 +1759,31 @@
         }, 220);
     }
 
+    let lastOnlineError = '';
+
+    function updateOnlineDiag(statusText, errObj) {
+        if (errObj) {
+            const code = errObj.code || errObj.name || 'error';
+            const msg = errObj.message || String(errObj);
+            lastOnlineError = `${code}: ${msg}`;
+            console.error('[Qaswara Online Diag]', lastOnlineError, errObj);
+        }
+        const stEl = document.getElementById('diag-server-status');
+        const authEl = document.getElementById('diag-auth-info');
+        const pathEl = document.getElementById('diag-path-info');
+        const errEl = document.getElementById('diag-last-error');
+        const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'qaswara-game';
+        if (stEl) stEl.textContent = statusText || (firestoreApi ? 'متصل بـ Firestore' : 'غير متصل (محلي فقط)');
+        if (authEl) authEl.textContent = firestoreApi ? `anon uid=${firestoreApi.uid}` : (firebaseAuthApi && firebaseAuthApi.auth && firebaseAuthApi.auth.currentUser ? `user uid=${firebaseAuthApi.auth.currentUser.uid}` : 'لا يوجد جلسة Auth');
+        if (pathEl) pathEl.textContent = `artifacts/${appId}/public/data/rooms`;
+        if (errEl) errEl.textContent = lastOnlineError || 'لا يوجد';
+    }
+
     async function initFirebaseSafe() {
-        if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) return null;
+        if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) {
+            updateOnlineDiag('غير متصل (لا يوجد __firebase_config)', { code: 'config/missing', message: 'إعدادات Firebase مفقودة' });
+            return null;
+        }
         try {
             const cfg = JSON.parse(window.__firebase_config);
             const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot }] = await Promise.all([
@@ -1770,10 +1799,12 @@
             firestoreApi = { db, uid: cred.user.uid, appId, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot };
             state.usingLocalLobby = false;
             document.getElementById('online-backend-label').textContent = 'Firebase Firestore';
+            updateOnlineDiag('متصل بـ Firestore (Anonymous Auth)', null);
             return firestoreApi;
         } catch (e) {
             state.usingLocalLobby = true;
             document.getElementById('online-backend-label').textContent = 'محلي/تجريبي';
+            updateOnlineDiag('غير متصل (فشل Auth أو Firestore)', e);
             return null;
         }
     }
@@ -1891,8 +1922,11 @@
                 await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'presence', playerId), {
                     playerId, name: myDisplayName(), lastSeen: now
                 }, { merge: true });
+                updateOnlineDiag('متصل بـ Firestore (Heartbeat OK)', null);
                 return;
-            } catch (e) {}
+            } catch (e) {
+                updateOnlineDiag('خطأ في إرسال الحضور (presence)', e);
+            }
         }
         state.onlineCount = computeLocalOnlineCount();
         renderLobbyUi();
@@ -2067,8 +2101,11 @@
                 try {
                     await api.setDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code), roomDoc);
                     createdRemote = true;
+                    updateOnlineDiag('متصل بـ Firestore (تم إنشاء الغرفة)', null);
                     break;
-                } catch (e) {}
+                } catch (e) {
+                    updateOnlineDiag('فشل إنشاء الغرفة في Firestore', e);
+                }
             }
         }
 
@@ -2123,7 +2160,10 @@
                     p2Id: playerId,
                     updatedAt: updatedRoom.updatedAt
                 });
-            } catch (e) {}
+                updateOnlineDiag('متصل بـ Firestore (تم الانضمام)', null);
+            } catch (e) {
+                updateOnlineDiag('فشل الانضمام للغرفة في Firestore', e);
+            }
         }
 
         const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
@@ -2380,7 +2420,10 @@
         state.turn = 0;
         renderLogs();
         renderAll();
-        if (mode === 'online') startPresenceAndLobbyListeners();
+        if (mode === 'online') {
+            updateOnlineDiag(firestoreApi ? 'متصل بـ Firestore' : 'غير متصل (محلي فقط)', null);
+            startPresenceAndLobbyListeners();
+        }
         scheduleBot();
     }
 
