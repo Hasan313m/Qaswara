@@ -662,7 +662,13 @@
                 <button id="register-submit-btn" class="btn btn-emerald" style="width:100%;padding:10px;margin-top:4px;">إنشاء حساب وحفظ Q-XXXX</button>
             </div>
 
-            <button id="guest-continue-btn" class="btn btn-ghost" style="width:100%;padding:10px;margin-top:10px;">المتابعة كزائر (هوية Q-XXXX الدائمة)</button>
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid #292524;display:flex;flex-direction:column;gap:8px;">
+                <button id="google-signin-btn" class="btn btn-account" style="width:100%;padding:10px;display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <span>🔵</span>
+                    <span>تسجيل الدخول عبر حساب Google</span>
+                </button>
+                <button id="guest-continue-btn" class="btn btn-ghost" style="width:100%;padding:10px;">الدخول كضيف (هوية Q-XXXX الدائمة)</button>
+            </div>
         </div>
     </div>
 </div>
@@ -937,6 +943,10 @@
                 auth, db, appId,
                 signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
                 createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
+                signInWithPopup: authMod.signInWithPopup,
+                signInWithRedirect: authMod.signInWithRedirect,
+                getRedirectResult: authMod.getRedirectResult,
+                GoogleAuthProvider: authMod.GoogleAuthProvider,
                 signOut: authMod.signOut,
                 updateProfile: authMod.updateProfile,
                 doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc, updateDoc: fsMod.updateDoc
@@ -1115,6 +1125,80 @@
         toast(`مرحباً بعودتك، ${rec.displayName || rec.qId}`);
     }
 
+    async function completeGoogleUserSession(gUser) {
+        if (!gUser) return;
+        const displayName = gUser.displayName || (gUser.email ? gUser.email.split('@')[0] : playerId);
+        const profile = await loadProfileFromFirestoreOrLocal(gUser.uid, gUser.email || '', displayName);
+        profile.provider = 'google';
+        accountState.isGuest = false;
+        accountState.user = profile;
+        persistActiveAccountSession(profile);
+        authForceFormsView = false;
+        syncAccountIntoGameIdentity();
+        closeAccountModal();
+        toast(`تم تسجيل الدخول عبر Google: ${profile.displayName}`);
+    }
+
+    async function handleGoogleRedirectResultSafe() {
+        if (!firebaseAuthApi || !firebaseAuthApi.getRedirectResult) return;
+        try {
+            const res = await firebaseAuthApi.getRedirectResult(firebaseAuthApi.auth);
+            if (res && res.user) {
+                await completeGoogleUserSession(res.user);
+            }
+        } catch (e) {}
+    }
+
+    async function handleGoogleSignIn() {
+        const api = firebaseAuthApi || await initFirebaseAuthSafe();
+        if (!api || !api.GoogleAuthProvider) {
+            return toast('تعذّر تهيئة Firebase Auth؛ استخدم الدخول كضيف أو البريد');
+        }
+        const provider = new api.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        const isMobileOrStandalone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || isStandaloneMode();
+
+        if (!isMobileOrStandalone && api.signInWithPopup) {
+            try {
+                const cred = await api.signInWithPopup(api.auth, provider);
+                if (cred && cred.user) {
+                    await completeGoogleUserSession(cred.user);
+                    return;
+                }
+            } catch (err) {
+                const code = err && err.code ? err.code : '';
+                if (code === 'auth/popup-closed-by-user') {
+                    return toast('تم إلغاء تسجيل الدخول عبر Google');
+                }
+                if (code === 'auth/unauthorized-domain') {
+                    return toast('أضف نطاق الصفحة في Firebase Console > Authentication > Authorized domains');
+                }
+                if (code === 'auth/operation-not-allowed') {
+                    return toast('فعّل مزود Google في Firebase Console > Authentication > Sign-in method');
+                }
+            }
+        }
+
+        if (api.signInWithRedirect) {
+            try {
+                toast('جاري التحويل إلى صفحة Google...');
+                await api.signInWithRedirect(api.auth, provider);
+                return;
+            } catch (err) {
+                const code = err && err.code ? err.code : '';
+                if (code === 'auth/unauthorized-domain') {
+                    return toast('أضف نطاق الصفحة في Firebase Console > Authentication > Authorized domains');
+                }
+                if (code === 'auth/operation-not-allowed') {
+                    return toast('فعّل مزود Google في Firebase Console > Authentication > Sign-in method');
+                }
+            }
+        }
+
+        toast('تعذّر فتح Google Sign-In؛ استخدم الدخول كضيف أو البريد الإلكتروني');
+    }
+
     async function handleSaveDisplayName() {
         const nextName = (document.getElementById('acc-edit-name')?.value || '').trim();
         if (!accountState.user) return;
@@ -1224,7 +1308,7 @@
         if (user) {
             document.getElementById('acc-display-name').textContent = user.displayName || user.qId;
             document.getElementById('acc-q-id').textContent = user.qId || playerId;
-            document.getElementById('acc-email').textContent = accountState.isGuest ? 'حساب زائر محلي' : (user.email || '---');
+            document.getElementById('acc-email').textContent = accountState.isGuest ? 'ضيف (هوية محلية)' : ((user.email || '---') + (user.provider === 'google' ? ' • Google' : ''));
             document.getElementById('acc-stat-games').textContent = String(user.stats?.games || 0);
             document.getElementById('acc-stat-wins').textContent = String(user.stats?.wins || 0);
             document.getElementById('acc-stat-losses').textContent = String(user.stats?.losses || 0);
@@ -2314,6 +2398,7 @@
         document.getElementById('auth-tab-register').addEventListener('click', () => setAuthTab('register'));
         document.getElementById('login-submit-btn').addEventListener('click', handleLoginAccount);
         document.getElementById('register-submit-btn').addEventListener('click', handleRegisterAccount);
+        document.getElementById('google-signin-btn').addEventListener('click', handleGoogleSignIn);
         document.getElementById('guest-continue-btn').addEventListener('click', () => {
             handleSignOutAccount();
             closeAccountModal();
@@ -2417,6 +2502,7 @@
         initServiceWorkerSafe();
         initFirebaseSafe().then(async () => {
             await initFirebaseAuthSafe();
+            await handleGoogleRedirectResultSafe();
             await verifyActiveSessionOnLoad();
             if (state.mode === 'online') startPresenceAndLobbyListeners();
             else syncRoomBannerUi();
