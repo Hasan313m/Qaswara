@@ -1,833 +1,1675 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>قسورة (Qaswara) — لعبة 10×10</title>
-<style>
-  :root {
-    --bg: #0f1115;
-    --panel: #171a21;
-    --panel-2: #1f2430;
-    --text: #eef1f6;
-    --muted: #9aa4b2;
-    --border: #2c3342;
-    --accent: #d4a853;
-    --light-sq: #e6dcc8;
-    --dark-sq: #6c584c;
-    --move-sq: #8b5a2b;
-    --cap-sq: #c63b3b;
-    --def-sq: #2e8b57;
-    --def-move-sq: #66c28c;
-    --p1: #f5d78e;
-    --p2: #4cc9f0;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-  header {
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 18px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.15rem; }
-  .brand span.badge {
-    font-size: 0.75rem; background: rgba(212,168,83,0.16); color: var(--accent);
-    border: 1px solid rgba(212,168,83,0.4); padding: 2px 8px; border-radius: 999px;
-  }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  select, input, button {
-    background: var(--panel-2);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 0.88rem;
-  }
-  button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
-  button:hover { border-color: var(--accent); }
-  button.primary { background: var(--accent); color: #14110b; border-color: var(--accent); }
-  button.active { outline: 2px solid var(--accent); }
-  .main {
-    display: grid;
-    grid-template-columns: minmax(320px, 1fr) 340px;
-    gap: 18px;
-    padding: 18px;
-    max-width: 1280px;
-    width: 100%;
-    margin: 0 auto;
-    flex: 1;
-  }
-  @media (max-width: 960px) { .main { grid-template-columns: 1fr; } }
-  .board-wrap {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-  }
-  .status-bar {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 14px;
-    font-size: 0.92rem;
-  }
-  .board {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    width: min(82vw, 620px);
-    aspect-ratio: 1 / 1;
-    border: 3px solid var(--border);
-    border-radius: 8px;
-    overflow: hidden;
-    user-select: none;
-  }
-  .sq {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: clamp(0.7rem, 1.55vw, 1.02rem);
-    font-weight: 700;
-  }
-  .sq.light { background: var(--light-sq); color: #1d1a16; }
-  .sq.dark { background: var(--dark-sq); color: #f7f2e7; }
-  .sq.selected { outline: 3px solid #ffd166; outline-offset: -3px; z-index: 2; }
-  .sq.hl-move { background: var(--move-sq) !important; color: #fff; }
-  .sq.hl-cap { background: var(--cap-sq) !important; color: #fff; }
-  .sq.hl-def { box-shadow: inset 0 0 0 3px var(--def-sq); }
-  .sq.hl-def-move { background: var(--def-move-sq) !important; color: #0f1f16; }
-  .piece {
-    width: 84%;
-    height: 84%;
-    border-radius: 10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    line-height: 1.05;
-    border: 2px solid rgba(0,0,0,0.45);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
-    position: relative;
-    text-align: center;
-  }
-  .piece.p1 { background: #26221b; color: var(--p1); border-color: var(--p1); }
-  .piece.p2 { background: #15222c; color: var(--p2); border-color: var(--p2); }
-  .piece.promoted::after {
-    content: "★";
-    position: absolute;
-    top: -5px;
-    left: -5px;
-    font-size: 0.65rem;
-    background: var(--accent);
-    color: #111;
-    border-radius: 999px;
-    width: 15px;
-    height: 15px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .piece .tag { font-size: 0.56rem; opacity: 0.85; }
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 0.82rem;
-    color: var(--muted);
-  }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-left: 4px; }
-  .sidebar { display: flex; flex-direction: column; gap: 12px; }
-  .card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 13px;
-  }
-  .card h3 { margin: 0 0 10px; font-size: 0.98rem; color: var(--accent); }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .row > * { flex: 1; min-width: 100px; }
-  .log {
-    max-height: 220px;
-    overflow-y: auto;
-    font-size: 0.82rem;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .log div { background: var(--panel-2); padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); }
-  .rules-list { margin: 0; padding-right: 18px; font-size: 0.84rem; color: var(--muted); line-height: 1.55; }
-  .muted { color: var(--muted); font-size: 0.82rem; }
-  .banner {
-    display: none;
-    background: #3b171b;
-    color: #ffd6da;
-    border: 1px solid #b54552;
-    padding: 10px 16px;
-    font-size: 0.88rem;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#d97706">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="قسورة">
+    <link id="pwa-manifest-link" rel="manifest" href="data:application/manifest+json,{}">
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" href="">
+    <title>لعبة قسورة - Qaswara</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+            background: radial-gradient(circle at top, #1f1916 0%, #0d0a08 100%);
+            color: #f5f5f4;
+            overflow-x: hidden;
+        }
+        .app-shell {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .error-banner {
+            display: none;
+            background: #450a0a;
+            border-bottom: 1px solid #ef4444;
+            color: #fecaca;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .error-banner.show { display: block; }
+        .error-banner-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease;
+            color: inherit;
+            background: #292524;
+        }
+        .btn:hover { filter: brightness(1.1); }
+        .btn:active { transform: scale(0.98); }
+        .btn-amber { background: #f59e0b; color: #1c1917; }
+        .btn-emerald { background: #059669; color: #ffffff; }
+        .btn-purple { background: #7c3aed; color: #ffffff; }
+        .btn-red { background: #7f1d1d; color: #fecaca; border-color: #b91c1c; }
+        .btn-ghost { background: #1c1917; border-color: #44403c; color: #e7e5e4; }
+        .btn-active-tab { background: #d97706 !important; color: #1c1917 !important; border-color: #fbbf24 !important; }
+        .btn-active-tool { background: #7c3aed !important; color: #ffffff !important; border-color: #c4b5fd !important; }
+
+        header {
+            background: rgba(12, 10, 9, 0.92);
+            border-bottom: 1px solid rgba(180, 83, 9, 0.45);
+            padding: 12px 16px;
+        }
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fde68a, #b45309);
+            color: #1c1917;
+            font-weight: 900;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand h1 { margin: 0; font-size: 20px; font-weight: 900; color: #fbbf24; }
+        .brand p { margin: 2px 0 0; font-size: 12px; color: #a8a29e; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 390px;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 980px) {
+            main { grid-template-columns: 1fr; }
+        }
+
+        .board-column { display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .status-bar {
+            width: 100%;
+            max-width: 620px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(28, 25, 23, 0.92);
+            border: 1px solid rgba(180, 83, 9, 0.35);
+            border-radius: 14px;
+            padding: 10px 14px;
+            margin-bottom: 10px;
+        }
+        .turn-indicator { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+        .dot { width: 12px; height: 12px; border-radius: 999px; background: #fbbf24; display: inline-block; }
+        .badge {
+            display: none;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .badge.show { display: inline-flex; }
+        .badge-bot { background: #450a0a; color: #fecaca; border: 1px solid #ef4444; }
+        .badge-online { background: #064e3b; color: #a7f3d0; border: 1px solid #10b981; }
+        .badge-test { background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; }
+        .badge-offline { background: #422006; color: #fde68a; border: 1px solid #f59e0b; }
+        .badge-standalone { background: #172554; color: #bfdbfe; border: 1px solid #60a5fa; }
+        .btn-install { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1917; border-color: #fde68a; }
+            grid-template-columns: 22px minmax(0, 1fr);
+            grid-template-rows: minmax(0, 1fr) 22px;
+            gap: 4px;
+            width: 100%;
+            max-width: 620px;
+        }
+        .row-labels {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: rgba(245, 158, 11, 0.75);
+        }
+        .col-labels {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: rgba(245, 158, 11, 0.75);
+        }
+        #board {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            grid-template-rows: repeat(10, minmax(0, 1fr));
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            border: 2px solid #92400e;
+            border-radius: 12px;
+            overflow: hidden;
+            user-select: none;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+        }
+        .cell {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .cell-light { background: #3a2d25; }
+        .cell-dark { background: #211813; }
+
+        .hl-move::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(139, 69, 19, 0.78);
+            box-shadow: inset 0 0 0 2px #d2691e;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .hl-attack::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(220, 38, 38, 0.78);
+            box-shadow: inset 0 0 0 2px #fca5a5;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .hl-defense::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(22, 163, 74, 0.68);
+            box-shadow: inset 0 0 0 2px #4ade80;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .hl-defense-move::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(134, 239, 172, 0.78);
+            box-shadow: inset 0 0 0 2px #15803d;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .hl-selected {
+            box-shadow: inset 0 0 0 3px #facc15 !important;
+            filter: brightness(1.18);
+            z-index: 3;
+        }
+        .hl-last-move {
+            outline: 2px dashed rgba(250, 204, 21, 0.6);
+            outline-offset: -3px;
+        }
+
+        .piece {
+            width: 85%;
+            height: 85%;
+            border-radius: 9px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            position: relative;
+            z-index: 2;
+            pointer-events: none;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+        }
+        .piece-p0 {
+            background: linear-gradient(145deg, #fef3c7, #d97706);
+            color: #451a03;
+            border: 1.5px solid #fef9c3;
+        }
+        .piece-p1 {
+            background: linear-gradient(145deg, #b91c1c, #450a0a);
+            color: #fef2f2;
+            border: 1.5px solid #fca5a5;
+        }
+        .piece-promoted {
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.85), 0 3px 6px rgba(0, 0, 0, 0.6);
+        }
+        .piece-badge {
+            position: absolute;
+            top: 2px;
+            left: 3px;
+            font-size: 9px;
+            line-height: 1;
+            background: rgba(0, 0, 0, 0.72);
+            color: #fde047;
+            padding: 1px 3px;
+            border-radius: 4px;
+        }
+        .piece-icon { font-size: clamp(11px, 1.8vw, 17px); line-height: 1; }
+        .piece-name { font-size: clamp(8px, 1.2vw, 11px); line-height: 1.1; margin-top: 1px; white-space: nowrap; }
+
+        .legend {
+            width: 100%;
+            max-width: 620px;
+            margin-top: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        @media (max-width: 540px) {
+            .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(28, 25, 23, 0.9);
+            border: 1px solid #292524;
+            border-radius: 10px;
+            padding: 8px;
+        }
+        .swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; }
+
+        .sidebar { display: flex; flex-direction: column; gap: 14px; }
+        .card {
+            background: rgba(28, 25, 23, 0.92);
+            border: 1px solid rgba(180, 83, 9, 0.35);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+        .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 900; color: #fbbf24; }
+        .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12px; }
+        .field label { font-weight: 700; color: #d6d3d1; }
+        input[type="text"], select {
+            width: 100%;
+            background: #0c0a09;
+            color: #f5f5f4;
+            border: 1px solid #44403c;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+        }
+        input[type="text"]:focus, select:focus { border-color: #f59e0b; }
+
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            background: #0c0a09;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid #292524;
+            margin-bottom: 10px;
+        }
+        .mode-tabs .btn { padding: 7px 4px; font-size: 11px; }
+
+        .panel { display: none; flex-direction: column; gap: 8px; font-size: 12px; }
+        .panel.show { display: flex; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+        .overrides-box {
+            background: #0c0a09;
+            border: 1px solid #292524;
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .overrides-box label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #e7e5e4; }
+        .inspector-box {
+            background: #0c0a09;
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            border-radius: 12px;
+            padding: 10px;
+            font-size: 11px;
+            color: #d6d3d1;
+            line-height: 1.5;
+        }
+        .captured-box {
+            min-height: 34px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: #0c0a09;
+            border: 1px solid #292524;
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 12px;
+            color: #78716c;
+        }
+        .cap-chip {
+            background: #450a0a;
+            color: #fecaca;
+            border: 1px solid #991b1b;
+            border-radius: 6px;
+            padding: 2px 7px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .log-list {
+            height: 170px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 12px;
+        }
+        .log-item {
+            background: rgba(41, 37, 36, 0.75);
+            border: 1px solid rgba(87, 83, 78, 0.45);
+            border-radius: 8px;
+            padding: 6px 10px;
+            color: #e7e5e4;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+        .modal.show { display: flex; }
+        .modal-card {
+            background: #1c1917;
+            border: 1px solid #d97706;
+            border-radius: 20px;
+            padding: 22px;
+            max-width: 520px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c1917;
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.65);
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 800;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 60;
+        }
+        .toast.show { opacity: 1; }
+    </style>
 </head>
 <body>
-<div id="errorBanner" class="banner"></div>
-<header>
-  <div class="brand">
-    <span>قسورة (Qaswara)</span>
-    <span class="badge">10×10</span>
-  </div>
-  <div class="controls">
-    <select id="modeSelect">
-      <option value="pvp">لاعب ضد لاعب</option>
-      <option value="bot">ضد البوت</option>
-      <option value="online">أونلاين (Firebase)</option>
-      <option value="test">وضع الاختبار (Game Mode)</option>
-    </select>
-    <select id="botLevelSelect">
-      <option value="1">بوت: سهل</option>
-      <option value="2" selected>بوت: متوسط</option>
-      <option value="3">بوت: صعب</option>
-    </select>
-    <button id="newGameBtn" class="primary">لعبة جديدة</button>
-    <button id="rulesBtn">القوانين</button>
-  </div>
-</header>
-
-<div class="main">
-  <div class="board-wrap">
-    <div class="status-bar">
-      <div id="turnLabel">الدور: ...</div>
-      <div id="roomLabel" class="muted">الوضع: محلي</div>
-    </div>
-    <div id="board" class="board" aria-label="رقعة قسورة 10 في 10"></div>
-    <div class="legend">
-      <span><i style="background:var(--move-sq)"></i>حركة</span>
-      <span><i style="background:var(--cap-sq)"></i>قتل</span>
-      <span><i style="background:var(--def-sq)"></i>مربع دفاع</span>
-      <span><i style="background:var(--def-move-sq)"></i>حركة المدافع</span>
-      <span><i style="background:var(--accent)"></i>ترقية (★)</span>
-    </div>
-  </div>
-
-  <div class="sidebar">
-    <div class="card">
-      <h3>أسماء اللاعبين</h3>
-      <div class="row">
-        <input id="p1NameInput" type="text" placeholder="اسم اللاعب 1" />
-        <input id="p2NameInput" type="text" placeholder="اسم اللاعب 2" />
-      </div>
-      <button id="saveNamesBtn" style="width:100%">حفظ الأسماء</button>
+<div class="app-shell">
+    <div id="error-banner" class="error-banner" role="alert">
+        <div class="error-banner-inner">
+            <span id="error-banner-text">حدث خطأ غير متوقع.</span>
+            <button id="dismiss-error-btn" class="btn btn-red">إغلاق</button>
+        </div>
     </div>
 
-    <div id="onlineCard" class="card" style="display:none">
-      <h3>غرف الأونلاين (Firebase Firestore)</h3>
-      <div class="row">
-        <input id="roomCodeInput" type="text" placeholder="كود الغرفة مثل QAS-1234" />
-        <button id="createRoomBtn">إنشاء غرفة</button>
-        <button id="joinRoomBtn">انضمام</button>
-      </div>
-      <div id="onlineStatus" class="muted">غير متصل بغرفة</div>
-    </div>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo">ق</div>
+                <div>
+                    <h1>لعبة قسورة</h1>
+                    <p>لوح 10×10 • Qaswara (الطليعة &amp; Game Mode)</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="install-pwa-btn" class="btn btn-install" style="display:none;">📲 تثبيت اللعبة</button>
+                <button id="toggle-rules-btn" class="btn btn-ghost">📜 القوانين</button>
+                <button id="restart-btn" class="btn btn-amber">🔄 إعادة اللعب</button>
+            </div>
+        </div>
+    </header>
 
-    <div id="testCard" class="card" style="display:none">
-      <h3>أدوات وضع الاختبار (Game Mode)</h3>
-      <div class="row">
-        <select id="sandboxTeam">
-          <option value="1">فريق 1 (ذهبي)</option>
-          <option value="2">فريق 2 (أزرق)</option>
-        </select>
-        <select id="sandboxType">
-          <option value="leader">قائد</option>
-          <option value="warrior">محارب</option>
-          <option value="vanguard">طليعة</option>
-          <option value="infiltrator">متسلل</option>
-          <option value="archer">قوس</option>
-          <option value="defender">مدافع</option>
-          <option value="sword">سيف</option>
-          <option value="spear">رمح</option>
-        </select>
-      </div>
-      <div class="row">
-        <button id="toolPlaceBtn" class="active">إضافة قطعة</button>
-        <button id="toolRemoveBtn">حذف قطعة</button>
-        <button id="toolPromoteBtn">تبديل الترقية</button>
-      </div>
-      <div class="row">
-        <button id="toggleRulesBtn">القيود: مفعّلة</button>
-        <button id="switchTurnBtn">تبديل الدور</button>
-        <button id="clearBoardBtn">تفريغ اللوحة</button>
-      </div>
-      <div class="row">
-        <button id="presetPromoBtn">سيناريو ترقية</button>
-        <button id="presetSpearBtn">سيناريو قتل الرمح</button>
-      </div>
-      <div id="inspectBox" class="muted">انقر على أي خانة لفحص الإحداثيات أو تعديلها.</div>
-    </div>
+    <main>
+        <section class="board-column">
+            <div class="status-bar">
+                <div class="turn-indicator">
+                    <span id="turn-dot" class="dot"></span>
+                    <span id="turn-text">دور الفريق الأول (الذهبي)</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <span id="bot-badge" class="badge badge-bot">🤖 البوت يفكر...</span>
+                    <span id="online-badge" class="badge badge-online">🌐 متصل</span>
+                    <span id="offline-badge" class="badge badge-offline">📡 أوفلاين</span>
+                    <span id="standalone-badge" class="badge badge-standalone">📱 مثبت</span>
+                    <span id="test-badge" class="badge badge-test">🧪 وضع الاختبار</span>
+                </div>
+            </div>
 
-    <div class="card">
-      <h3>سجل الحركات</h3>
-      <div id="moveLog" class="log"></div>
-    </div>
-  </div>
+            <div class="board-wrapper">
+                <div id="row-labels" class="row-labels"></div>
+                <div id="board"></div>
+                <div></div>
+                <div id="col-labels" class="col-labels"></div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item"><span class="swatch" style="background:#8B4513;border:1px solid #d2691e;"></span><span>بني: تحرك</span></div>
+                <div class="legend-item"><span class="swatch" style="background:#dc2626;border:1px solid #fca5a5;"></span><span>أحمر: قتل</span></div>
+                <div class="legend-item"><span class="swatch" style="background:#16a34a;border:1px solid #4ade80;"></span><span>أخضر: دفاع</span></div>
+                <div class="legend-item"><span class="swatch" style="background:#86efac;border:1px solid #15803d;"></span><span>أخضر فاتح: حركة</span></div>
+            </div>
+        </section>
+
+        <aside class="sidebar">
+            <div class="card">
+                <h2>⚙️ إعدادات اللعب</h2>
+                <div class="field">
+                    <label for="p1-name">اسم الفريق الأول (الذهبي):</label>
+                    <input id="p1-name" type="text" maxlength="20" placeholder="الذهبي">
+                </div>
+                <div id="p2-name-field" class="field">
+                    <label for="p2-name">اسم الفريق الثاني (الداكن):</label>
+                    <input id="p2-name" type="text" maxlength="20" placeholder="الداكن">
+                </div>
+
+                <div class="mode-tabs">
+                    <button id="tab-pvp" class="btn btn-active-tab">محلي</button>
+                    <button id="tab-pve" class="btn btn-ghost">البوت 🤖</button>
+                    <button id="tab-online" class="btn btn-ghost">أونلاين 🌐</button>
+                    <button id="tab-test" class="btn btn-ghost">اختبار 🧪</button>
+                </div>
+
+                <div id="panel-pve" class="panel">
+                    <div class="row-2">
+                        <div class="field" style="margin:0;">
+                            <label for="bot-diff">المستوى:</label>
+                            <select id="bot-diff">
+                                <option value="easy">سهل</option>
+                                <option value="medium" selected>متوسط</option>
+                                <option value="hard">صعب</option>
+                            </select>
+                        </div>
+                        <div class="field" style="margin:0;">
+                            <label for="human-team">فريقك:</label>
+                            <select id="human-team">
+                                <option value="0" selected>الذهبي (0)</option>
+                                <option value="1">الداكن (1)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-online" class="panel">
+                    <button id="create-room-btn" class="btn btn-emerald">إنشاء غرفة جديدة</button>
+                    <div class="row-2">
+                        <input id="join-code-input" type="text" maxlength="10" placeholder="كود الغرفة (QAS-1234)" style="text-align:center;text-transform:uppercase;">
+                        <button id="join-room-btn" class="btn btn-amber">انضمام</button>
+                    </div>
+                    <div id="room-status-box" class="inspector-box" style="display:none;">
+                        <div>الكود: <strong id="room-code-display">---</strong> • <span id="room-state-display">بانتظار الخصم</span></div>
+                        <button id="leave-room-btn" class="btn btn-red" style="margin-top:6px;width:100%;">مغادرة الغرفة</button>
+                    </div>
+                </div>
+
+                <div id="panel-test" class="panel">
+                    <div class="row-3">
+                        <button id="tool-play" class="btn btn-active-tool">تحريك</button>
+                        <button id="tool-place" class="btn btn-ghost">إضافة</button>
+                        <button id="tool-delete" class="btn btn-ghost">حذف 🗑️</button>
+                    </div>
+                    <div class="row-2">
+                        <select id="test-piece-type">
+                            <option value="leader">👑 القائد</option>
+                            <option value="warrior">⭐ المحارب</option>
+                            <option value="vanguard" selected>🚩 الطليعة</option>
+                            <option value="infiltrator">🥷 المتسلل</option>
+                            <option value="archer">🏹 القوس</option>
+                            <option value="defender">🛡️ المدافع</option>
+                            <option value="sword">⚔️ السيف</option>
+                            <option value="spear">🔱 الرمح</option>
+                            <option value="swordsman">🗡️ السياف</option>
+                            <option value="knight">♞ الفارس</option>
+                        </select>
+                        <select id="test-team">
+                            <option value="0">الذهبي (0)</option>
+                            <option value="1">الداكن (1)</option>
+                        </select>
+                    </div>
+                    <div class="row-2">
+                        <button id="test-toggle-promo" class="btn btn-ghost">تبديل ترقية المحددة</button>
+                        <button id="test-switch-turn" class="btn btn-ghost">تبديل الدور</button>
+                    </div>
+                    <div class="overrides-box">
+                        <label><input id="ov-free-move" type="checkbox"> حركة حرة (أي مربع فارغ)</label>
+                        <label><input id="ov-free-capture" type="checkbox"> قتل حر (أي قطعة معادية)</label>
+                        <label><input id="ov-instant-capture" type="checkbox"> قتل فوري عند النقر على عدو</label>
+                    </div>
+                    <div class="row-2">
+                        <button id="test-clear-btn" class="btn btn-ghost">تفريغ اللوحة</button>
+                        <button id="test-reset-btn" class="btn btn-ghost">الترتيب الأساسي</button>
+                    </div>
+                    <div style="font-weight:800;color:#d8b4fe;margin-top:2px;">سيناريوهات اختبار الحركة والقتل:</div>
+                    <div class="row-2" id="scenario-buttons">
+                        <button class="btn btn-ghost" data-scenario="leader">👑 القائد</button>
+                        <button class="btn btn-ghost" data-scenario="warrior">⭐ المحارب</button>
+                        <button class="btn btn-ghost" data-scenario="vanguard">🚩 الطليعة</button>
+                        <button class="btn btn-ghost" data-scenario="infiltrator">🥷 المتسلل</button>
+                        <button class="btn btn-ghost" data-scenario="archer">🏹 القوس</button>
+                        <button class="btn btn-ghost" data-scenario="defender">🛡️ المدافع</button>
+                        <button class="btn btn-ghost" data-scenario="sword">⚔️ السيف</button>
+                        <button class="btn btn-ghost" data-scenario="spear">🔱 الرمح</button>
+                        <button class="btn btn-purple" data-scenario="swordsman">🗡️ السياف</button>
+                        <button class="btn btn-purple" data-scenario="knight">♞ الفارس</button>
+                    </div>
+                    <div id="inspector-box" class="inspector-box">انقر على أي مربع لفحص الإحداثيات والقطعة. (كليك يمين للحذف)</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>القطع المقتولة (<span id="cap-total">0</span>)</h2>
+                <div class="field">
+                    <label style="color:#fbbf24;">مأسورات الذهبي:</label>
+                    <div id="cap-0" class="captured-box">لا يوجد</div>
+                </div>
+                <div class="field" style="margin:0;">
+                    <label style="color:#f87171;">مأسورات الداكن:</label>
+                    <div id="cap-1" class="captured-box">لا يوجد</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>سجل الحركات</h2>
+                <div id="move-log" class="log-list"></div>
+            </div>
+        </aside>
+    </main>
 </div>
 
-<dialog id="rulesDialog" style="background:var(--panel);color:var(--text);border:1px solid var(--border);border-radius:12px;max-width:520px;width:92%;">
-  <h3 style="margin-top:0;color:var(--accent)">قوانين قسورة (Qaswara)</h3>
-  <ul class="rules-list">
-    <li><strong>الهدف:</strong> أسر القائد المعادي.</li>
-    <li><strong>أول حركة للصف الأمامي:</strong> السيف والرمح يمكنهما التقدم مربعين للأمام إذا كانت الخانات فارغة.</li>
-    <li><strong>قتل السيف:</strong> المربع الأمامي المباشر + القطريان الأماميان (يمين ويسار).</li>
-    <li><strong>قتل الرمح:</strong> المربع الأمامي المباشر + مربعان أمامه بدون عائق + القطريان الأماميان.</li>
-    <li><strong>ترقية السيف (السياف):</strong> حركة مربع واحد في الاتجاهات الأربعة (+)، وقتل في الاتجاهات الأربعة مع قطرياتها (المربعات المحيطة الـ 8).</li>
-    <li><strong>ترقية الرمح (الفارس/الرامح المرقّى):</strong> حركة مربع واحد في الاتجاهات الأربعة (+)، وقتل في الاتجاهات الأربعة مع قطرياتها <strong>بالإضافة إلى مربع قتل إضافي</strong> في الامتداد المستقيم (مسافة 2 بدون عائق).</li>
-    <li><strong>المدافع:</strong> يحمي 3 مربعات أمامية (مربعات دفاع) ويوقف الأعداء عليها لدورة واحدة.</li>
-  </ul>
-  <div style="text-align:left;margin-top:12px">
-    <button id="closeRulesBtn" class="primary">إغلاق</button>
-  </div>
-</dialog>
+<div id="toast" class="toast"></div>
+
+<div id="victory-modal" class="modal">
+    <div class="modal-card" style="text-align:center;">
+        <div style="font-size:44px;margin-bottom:8px;">🏆</div>
+        <h2 id="victory-title" style="margin:0 0 8px;color:#fbbf24;font-size:22px;">انتهت اللعبة!</h2>
+        <p id="victory-desc" style="margin:0 0 16px;color:#d6d3d1;font-size:14px;">تم أسر القائد.</p>
+        <button id="play-again-btn" class="btn btn-amber" style="width:100%;padding:12px;">جولة جديدة</button>
+    </div>
+</div>
+
+<div id="rules-modal" class="modal">
+    <div class="modal-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292524;padding-bottom:10px;margin-bottom:12px;">
+            <h2 style="margin:0;color:#fbbf24;">قوانين قسورة</h2>
+            <button id="close-rules-btn" class="btn btn-ghost">✕</button>
+        </div>
+        <ul style="margin:0;padding-right:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#d6d3d1;line-height:1.6;">
+            <li><strong>الطليعة:</strong> تتحرك وتقتل حتى 5 مربعات مستقيمة (4 اتجاهات) دون تخطي القطع.</li>
+            <li><strong>السيف ⟵ السياف:</strong> يبدأ بحركة أمامية (أو خطوتين في أول حركة إن خلتا)، وقتله في الأمام والقطرين الأماميين. بعد الترقية إلى <strong>السياف</strong>: حركة مستقيمة (1 مربع في 4 اتجاهات) وقتل في كل المربعات المحيطة (8 اتجاهات).</li>
+            <li><strong>الرمح ⟵ الفارس:</strong> يبدأ بحركة أمامية (أو خطوتين في أول حركة إن خلتا)، وقتله في الأمام + مربعين أمامه بلا عائق + القطرين الأماميين. بعد الترقية إلى <strong>الفارس</strong>: حركة مستقيمة (1 مربع في 4 اتجاهات) + قتل في 8 اتجاهات + قتل إضافي على مسافة 2 مستقيمة بلا عائق.</li>
+            <li><strong>المدافع:</strong> يتحرك مربعاً مستقيماً (أخضر فاتح) ويراقب 3 مربعات أمامية (أخضر).</li>
+        </ul>
+    </div>
+</div>
+
+<div id="install-modal" class="modal">
+    <div class="modal-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292524;padding-bottom:10px;margin-bottom:12px;">
+            <h2 style="margin:0;color:#fbbf24;">تثبيت لعبة قسورة (PWA)</h2>
+            <button id="close-install-btn" class="btn btn-ghost">✕</button>
+        </div>
+        <p style="margin:0 0 12px;font-size:13px;color:#d6d3d1;line-height:1.6;">
+            إذا لم يظهر نافذة التثبيت التلقائية في متصفحك أو المعاينة الحالية، يمكنك تثبيت اللعبة يدوياً:
+        </p>
+        <ul style="margin:0 0 14px;padding-right:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e7e5e4;line-height:1.6;">
+            <li><strong>آيفون / آيباد (Safari):</strong> اضغط زر المشاركة <strong>⬆️</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</li>
+            <li><strong>أندرويد (Chrome):</strong> افتح القائمة <strong>⋮</strong> ثم اختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</li>
+            <li><strong>الكمبيوتر (Chrome / Edge):</strong> افتح قائمة المتصفح أو أيقونة التثبيت في شريط العنوان واختر <strong>تثبيت لعبة قسورة</strong>.</li>
+        </ul>
+        <button id="confirm-install-guide-btn" class="btn btn-amber" style="width:100%;padding:10px;">فهمت</button>
+    </div>
+</div>
 
 <script>
-(function() {
-  const SIZE = 10;
-  const PIECE_LABELS = {
-    leader: 'قائد',
-    warrior: 'محارب',
-    vanguard: 'طليعة',
-    infiltrator: 'متسلل',
-    archer: 'قوس',
-    defender: 'مدافع',
-    sword: 'سيف',
-    spear: 'رمح'
-  };
-  const PROMOTED_LABELS = {
-    sword: 'سياف',
-    spear: 'فارس'
-  };
-  const PIECE_GLYPHS = {
-    leader: '♛',
-    warrior: '⚔',
-    vanguard: '✥',
-    infiltrator: '🗡',
-    archer: '🏹',
-    defender: '🛡',
-    sword: '🗡',
-    spear: '🔱'
-  };
+(function () {
+    'use strict';
 
-  const state = {
-    board: Array.from({ length: SIZE }, () => Array(SIZE).fill(null)),
-    turn: 1,
-    selected: null,
-    mode: 'pvp',
-    botLevel: 2,
-    enforceRules: true,
-    sandboxTool: 'place',
-    names: { 1: 'اللاعب 1', 2: 'اللاعب 2' },
-    logs: [],
-    gameOver: null,
-    online: { roomId: null, playerTeam: 1, db: null, unsub: null }
-  };
+    // ==================== إعدادات PWA (Manifest + Service Worker + Install) ====================
+    let deferredInstallPrompt = null;
+    let manifestBlobUrl = null;
+    let swBlobUrl = null;
 
-  function showError(msg) {
-    const b = document.getElementById('errorBanner');
-    b.textContent = msg;
-    b.style.display = 'block';
-  }
+    function createAppIconDataUri(size) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return '';
 
-  function inBounds(r, c) {
-    return r >= 0 && r < SIZE && c >= 0 && c < SIZE;
-  }
+        const grad = ctx.createLinearGradient(0, 0, size, size);
+        grad.addColorStop(0, '#fde68a');
+        grad.addColorStop(0.55, '#d97706');
+        grad.addColorStop(1, '#451a03');
 
-  function cloneBoard(b) {
-    return b.map(row => row.map(cell => (cell ? { ...cell } : null)));
-  }
+        const radius = Math.round(size * 0.22);
+        ctx.beginPath();
+        ctx.moveTo(radius, 0);
+        ctx.arcTo(size, 0, size, size, radius);
+        ctx.arcTo(size, size, 0, size, radius);
+        ctx.arcTo(0, size, 0, 0, radius);
+        ctx.arcTo(0, 0, size, 0, radius);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
 
-  function initialBoard() {
-    const b = Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
-    const backRank = [
-      'infiltrator', 'archer', 'vanguard', 'defender', 'warrior',
-      'leader', 'warrior', 'defender', 'vanguard', 'archer'
-    ];
-    for (let c = 0; c < SIZE; c++) {
-      b[0][c] = { team: 2, type: backRank[c], promoted: false, moved: false, stunned: 0 };
-      b[1][c] = { team: 2, type: c % 2 === 0 ? 'spear' : 'sword', promoted: false, moved: false, stunned: 0 };
-      b[8][c] = { team: 1, type: c % 2 === 0 ? 'sword' : 'spear', promoted: false, moved: false, stunned: 0 };
-      b[9][c] = { team: 1, type: backRank[c], promoted: false, moved: false, stunned: 0 };
-    }
-    return b;
-  }
+        ctx.lineWidth = Math.max(2, Math.round(size * 0.04));
+        ctx.strokeStyle = '#fef3c7';
+        ctx.stroke();
 
-  function forwardDir(team) {
-    return team === 1 ? -1 : 1;
-  }
+        ctx.fillStyle = '#1c1917';
+        ctx.font = `900 ${Math.round(size * 0.54)}px system-ui, -apple-system, Tahoma, Arial, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ق', size / 2, size * 0.54);
 
-  function getDefenderSquares(board) {
-    const set = new Set();
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        const p = board[r][c];
-        if (p && p.type === 'defender') {
-          const f = forwardDir(p.team);
-          for (const dc of [-1, 0, 1]) {
-            const nr = r + f, nc = c + dc;
-            if (inBounds(nr, nc)) set.add(nr + ',' + nc);
-          }
-        }
-      }
-    }
-    return set;
-  }
-
-  function getLegalMoves(board, r, c, enforceRules = true) {
-    const p = board[r][c];
-    if (!p) return { moves: [], captures: [], defMoves: [] };
-    if (enforceRules && p.stunned > 0) return { moves: [], captures: [], defMoves: [] };
-
-    const moves = [];
-    const captures = [];
-    const defMoves = [];
-    const f = forwardDir(p.team);
-    const defSet = getDefenderSquares(board);
-
-    const addMove = (nr, nc) => {
-      if (!inBounds(nr, nc)) return false;
-      const target = board[nr][nc];
-      if (!target) {
-        if (defSet.has(nr + ',' + nc)) defMoves.push([nr, nc]);
-        else moves.push([nr, nc]);
-        return true;
-      }
-      return false;
-    };
-
-    const addCapture = (nr, nc) => {
-      if (!inBounds(nr, nc)) return;
-      const target = board[nr][nc];
-      if (target && target.team !== p.team) captures.push([nr, nc]);
-    };
-
-    if (p.type === 'leader') {
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (!dr && !dc) continue;
-          const nr = r + dr, nc = c + dc;
-          if (!inBounds(nr, nc)) continue;
-          if (!board[nr][nc]) addMove(nr, nc);
-          else addCapture(nr, nc);
-        }
-      }
-    } else if (p.type === 'warrior') {
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (!dr && !dc) continue;
-          for (let step = 1; step <= 5; step++) {
-            const nr = r + dr * step, nc = c + dc * step;
-            if (!inBounds(nr, nc)) break;
-            if (!board[nr][nc]) addMove(nr, nc);
-            else { addCapture(nr, nc); break; }
-          }
-        }
-      }
-    } else if (p.type === 'vanguard') {
-      const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-      for (const [dr, dc] of dirs) {
-        for (let step = 1; step <= 5; step++) {
-          const nr = r + dr * step, nc = c + dc * step;
-          if (!inBounds(nr, nc)) break;
-          if (!board[nr][nc]) addMove(nr, nc);
-          else { addCapture(nr, nc); break; }
-        }
-      }
-    } else if (p.type === 'archer') {
-      const dirs = [[-1,-1],[-1,1],[1,-1],[1,1]];
-      for (const [dr, dc] of dirs) {
-        for (let step = 1; step <= 5; step++) {
-          const nr = r + dr * step, nc = c + dc * step;
-          if (!inBounds(nr, nc)) break;
-          if (!board[nr][nc]) addMove(nr, nc);
-          else { addCapture(nr, nc); break; }
-        }
-      }
-    } else if (p.type === 'infiltrator') {
-      const jumps = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
-      for (const [dr, dc] of jumps) {
-        const nr = r + dr, nc = c + dc;
-        if (!inBounds(nr, nc)) continue;
-        if (!board[nr][nc]) addMove(nr, nc);
-        else addCapture(nr, nc);
-      }
-    } else if (p.type === 'defender') {
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (!dr && !dc) continue;
-          const nr = r + dr, nc = c + dc;
-          if (!inBounds(nr, nc)) continue;
-          if (!board[nr][nc]) addMove(nr, nc);
-          else addCapture(nr, nc);
-        }
-      }
-    } else if (p.type === 'sword') {
-      if (p.promoted) {
-        // الترقية (السياف): حركة + في الاتجاهات الأربعة، وقتل في المربعات المحيطة الـ 8
-        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-        for (const [dr, dc] of dirs) addMove(r + dr, c + dc);
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            if (!dr && !dc) continue;
-            addCapture(r + dr, c + dc);
-          }
-        }
-      } else {
-        addMove(r + f, c);
-        if (!p.moved && inBounds(r + f, c) && !board[r + f][c]) addMove(r + f * 2, c);
-        addCapture(r + f, c);
-        addCapture(r + f, c - 1);
-        addCapture(r + f, c + 1);
-      }
-    } else if (p.type === 'spear') {
-      if (p.promoted) {
-        // الترقية (الفارس): حركة + في الاتجاهات الأربعة، وقتل في الاتجاهات الأربعة + قطرياتها + مربع إضافي مستقيم (مسافة 2)
-        const dirs = [[-1,0],[1,0],[0,-1],[0,1]];
-        for (const [dr, dc] of dirs) {
-          addMove(r + dr, c + dc);
-          addCapture(r + dr, c + dc);
-          const nr2 = r + dr * 2, nc2 = c + dc * 2;
-          if (inBounds(nr2, nc2) && !board[nr2][nc2]) {
-            // بدون تخطي عقبة في المسار المستقيم
-          }
-          if (inBounds(nr2, nc2) && (!board[r + dr][c + dc] || board[r + dr][c + dc].team === p.team)) {
-            addCapture(nr2, nc2);
-          }
-        }
-        for (const [dr, dc] of [[-1,-1],[-1,1],[1,-1],[1,1]]) {
-          addCapture(r + dr, c + dc);
-        }
-      } else {
-        addMove(r + f, c);
-        if (!p.moved && inBounds(r + f, c) && !board[r + f][c]) addMove(r + f * 2, c);
-        addCapture(r + f, c);
-        if (inBounds(r + f * 2, c) && !board[r + f][c]) addCapture(r + f * 2, c);
-        addCapture(r + f, c - 1);
-        addCapture(r + f, c + 1);
-      }
+        return canvas.toDataURL('image/png');
     }
 
-    return { moves, captures, defMoves };
-  }
+    function initPwaManifestAndIcons() {
+        try {
+            const icon192 = createAppIconDataUri(192);
+            const icon512 = createAppIconDataUri(512);
+            const appleLink = document.getElementById('apple-touch-icon-link');
+            if (appleLink && icon192) appleLink.href = icon192;
 
-  function applyMove(r1, c1, r2, c2, isCapture) {
-    const p = state.board[r1][c1];
-    if (!p) return;
-    const target = state.board[r2][c2];
-    const defSet = getDefenderSquares(state.board);
+            const startUrl = window.location.href;
+            const manifest = {
+                name: 'لعبة قسورة - Qaswara',
+                short_name: 'قسورة',
+                description: 'لعبة الطاولة قسورة (10×10) قابلة للتثبيت واللعب محلياً أو ضد البوت أو أونلاين مع وضع الاختبار.',
+                dir: 'rtl',
+                lang: 'ar',
+                display: 'standalone',
+                orientation: 'portrait-primary',
+                start_url: startUrl,
+                scope: './',
+                theme_color: '#d97706',
+                background_color: '#0d0a08',
+                icons: [
+                    { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                    { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                ]
+            };
 
-    state.board[r1][c1] = null;
-    p.moved = true;
+            if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            manifestBlobUrl = URL.createObjectURL(blob);
 
-    if (isCapture && target) {
-      if (target.type === 'leader') {
-        state.gameOver = p.team;
-      }
-      state.board[r2][c2] = p;
-    } else {
-      state.board[r2][c2] = p;
-      if (defSet.has(r2 + ',' + c2)) {
-        const enemyTeam = p.team === 1 ? 2 : 1;
-        for (let rr = 0; rr < SIZE; rr++) {
-          for (let cc = 0; cc < SIZE; cc++) {
-            const q = state.board[rr][cc];
-            if (q && q.team === enemyTeam && Math.abs(rr - r2) <= 1 && Math.abs(cc - c2) <= 1) {
-              q.stunned = 1;
+            const link = document.getElementById('pwa-manifest-link');
+            if (link) link.href = manifestBlobUrl;
+        } catch (err) {
+            // Safe fallback if Blob manifest is restricted
+        }
+    }
+
+    async function initServiceWorkerSafe() {
+        if (!('serviceWorker' in navigator)) return;
+        const isLocalOrSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!isLocalOrSecure || location.protocol === 'file:') return;
+
+        try {
+            const swCode = `
+                const CACHE_NAME = 'qaswara-pwa-v1';
+                self.addEventListener('install', (event) => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]).catch(() => {}))
+                    );
+                    self.skipWaiting();
+                });
+                self.addEventListener('activate', (event) => {
+                    event.waitUntil(
+                        caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+                    );
+                    self.clients.claim();
+                });
+                self.addEventListener('fetch', (event) => {
+                    if (event.request.method !== 'GET') return;
+                    event.respondWith(
+                        caches.match(event.request).then((cached) => {
+                            const networkFetch = fetch(event.request).then((response) => {
+                                if (response && response.status === 200 && response.type === 'basic') {
+                                    const copy = response.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                                }
+                                return response;
+                            }).catch(() => cached);
+                            return cached || networkFetch;
+                        })
+                    );
+                });
+            `;
+            if (swBlobUrl) URL.revokeObjectURL(swBlobUrl);
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            swBlobUrl = URL.createObjectURL(swBlob);
+            await navigator.serviceWorker.register(swBlobUrl, { scope: './' });
+        } catch (err) {
+            // Safe fallback when cross-origin Blob SW is blocked by browser/preview policy
+        }
+    }
+
+    function isStandaloneMode() {
+        return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || Boolean(window.navigator.standalone);
+    }
+
+    function updateNetworkAndPwaBadges() {
+        const offlineBadge = document.getElementById('offline-badge');
+        const standaloneBadge = document.getElementById('standalone-badge');
+        const installBtn = document.getElementById('install-pwa-btn');
+
+        const standalone = isStandaloneMode();
+        if (standaloneBadge) standaloneBadge.classList.toggle('show', standalone);
+        if (offlineBadge) offlineBadge.classList.toggle('show', !navigator.onLine);
+        if (installBtn) {
+            if (standalone) {
+                installBtn.style.display = 'none';
+            } else {
+                installBtn.style.display = 'inline-flex';
+                installBtn.textContent = deferredInstallPrompt ? '📲 تثبيت اللعبة' : '📲 طريقة التثبيت';
             }
-          }
         }
-      }
     }
 
-    const promoRank = p.team === 1 ? 0 : SIZE - 1;
-    if ((p.type === 'sword' || p.type === 'spear') && r2 === promoRank && !p.promoted) {
-      p.promoted = true;
+    function bindPwaEvents() {
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            updateNetworkAndPwaBadges();
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            updateNetworkAndPwaBadges();
+            toast('تم تثبيت لعبة قسورة بنجاح!');
+        });
+
+        window.addEventListener('online', () => {
+            updateNetworkAndPwaBadges();
+            toast('عاد الاتصال بالإنترنت');
+        });
+
+        window.addEventListener('offline', () => {
+            updateNetworkAndPwaBadges();
+            toast('أنت الآن في وضع الأوفلاين');
+        });
+
+        const installBtn = document.getElementById('install-pwa-btn');
+        const installModal = document.getElementById('install-modal');
+        const closeInstallBtn = document.getElementById('close-install-btn');
+        const confirmInstallBtn = document.getElementById('confirm-install-guide-btn');
+
+        if (installBtn) {
+            installBtn.addEventListener('click', async () => {
+                if (deferredInstallPrompt) {
+                    try {
+                        deferredInstallPrompt.prompt();
+                        const choice = await deferredInstallPrompt.userChoice;
+                        deferredInstallPrompt = null;
+                        updateNetworkAndPwaBadges();
+                        if (choice && choice.outcome === 'accepted') {
+                            toast('جاري تثبيت قسورة...');
+                        }
+                    } catch (err) {
+                        if (installModal) installModal.classList.add('show');
+                    }
+                } else if (installModal) {
+                    installModal.classList.add('show');
+                }
+            });
+        }
+        if (closeInstallBtn && installModal) {
+            closeInstallBtn.addEventListener('click', () => installModal.classList.remove('show'));
+        }
+        if (confirmInstallBtn && installModal) {
+            confirmInstallBtn.addEventListener('click', () => installModal.classList.remove('show'));
+        }
     }
 
-    const label = (p.promoted && PROMOTED_LABELS[p.type]) ? PROMOTED_LABELS[p.type] : PIECE_LABELS[p.type];
-    state.logs.unshift(`${state.names[p.team]}: ${label} (${r1+1},${c1+1}) → (${r2+1},${c2+1})${isCapture ? ' [قتل]' : ''}`);
-    state.turn = state.turn === 1 ? 2 : 1;
-    for (let rr = 0; rr < SIZE; rr++) {
-      for (let cc = 0; cc < SIZE; cc++) {
-        const q = state.board[rr][cc];
-        if (q && q.team === state.turn && q.stunned > 0) q.stunned -= 1;
-      }
+    // ==================== ثوابت وتعريفات القطع ====================
+    const COLS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
+    const PIECE_META = {
+        leader:      { label: 'القائد',   icon: '👑', value: 10000 },
+        warrior:     { label: 'المحارب',  icon: '⭐', value: 95 },
+        vanguard:    { label: 'الطليعة',  icon: '🚩', value: 75 },
+        infiltrator: { label: 'المتسلل', icon: '🥷', value: 60 },
+        archer:      { label: 'القوس',    icon: '🏹', value: 70 },
+        defender:    { label: 'المدافع',  icon: '🛡️', value: 45 },
+        sword:       { label: 'السيف',    icon: '⚔️', value: 18 },
+        spear:       { label: 'الرمح',    icon: '🔱', value: 24 },
+        swordsman:   { label: 'السياف',   icon: '🗡️', value: 65 },
+        knight:      { label: 'الفارس',   icon: '♞',  value: 90 }
+    };
+
+    // الصف الخلفي (الأعمدة 0..9): الطليعة، المتسلل، القوس، المدافع، المحارب، القائد، المدافع، القوس، المتسلل، الطليعة
+    const BACK_RANK = [
+        'vanguard', 'infiltrator', 'archer', 'defender', 'warrior',
+        'leader', 'defender', 'archer', 'infiltrator', 'vanguard'
+    ];
+    // الصف الأمامي (الأعمدة 0..9): سيف، سيف، رمح، سيف، سيف، سيف، سيف، رمح، سيف، سيف
+    const FRONT_RANK = [
+        'sword', 'sword', 'spear', 'sword', 'sword',
+        'sword', 'sword', 'spear', 'sword', 'sword'
+    ];
+
+    // ==================== حالة اللعبة ====================
+    const state = {
+        board: [],
+        turn: 0,
+        selected: null,
+        actions: [],
+        lastMove: null,
+        inspected: null,
+        captured: [[], []],
+        logs: [],
+        gameOver: false,
+        mode: 'pvp',
+        botDiff: 'medium',
+        humanTeam: 0,
+        botThinking: false,
+        testTool: 'play',
+        overrides: { freeMove: false, freeCapture: false, instantCapture: false },
+        roomCode: null,
+        onlineRole: 0,
+        onlineConnected: false
+    };
+
+    let botTimer = null;
+    let toastTimer = null;
+    let firestoreApi = null;
+    let roomUnsub = null;
+
+    // ==================== أدوات مساعدة آمنة ====================
+    function showError(msg) {
+        const banner = document.getElementById('error-banner');
+        const txt = document.getElementById('error-banner-text');
+        if (txt) txt.textContent = msg;
+        if (banner) banner.classList.add('show');
     }
-    state.selected = null;
-  }
-
-  function render() {
-    const boardEl = document.getElementById('board');
-    boardEl.innerHTML = '';
-    const defSet = getDefenderSquares(state.board);
-    let hl = { moves: [], captures: [], defMoves: [] };
-    if (state.selected) {
-      hl = getLegalMoves(state.board, state.selected[0], state.selected[1], state.enforceRules);
+    function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
     }
-    const moveSet = new Set(hl.moves.map(([r,c]) => r+','+c));
-    const capSet = new Set(hl.captures.map(([r,c]) => r+','+c));
-    const defMoveSet = new Set(hl.defMoves.map(([r,c]) => r+','+c));
+    function inBounds(r, c) { return r >= 0 && r < 10 && c >= 0 && c < 10; }
+    function coordLabel(r, c) { return COLS[c] + (10 - r); }
+    function teamName(t) {
+        const p1 = (document.getElementById('p1-name')?.value || '').trim() || 'الذهبي';
+        const p2 = (document.getElementById('p2-name')?.value || '').trim() || 'الداكن';
+        if (state.mode === 'pve') return t === state.humanTeam ? p1 : 'البوت';
+        return t === 0 ? p1 : p2;
+    }
+    function pushLog(msg) {
+        state.logs.unshift(msg);
+        if (state.logs.length > 60) state.logs.pop();
+        renderLogs();
+    }
 
-    for (let r = 0; r < SIZE; r++) {
-      for (let c = 0; c < SIZE; c++) {
-        const sq = document.createElement('div');
-        sq.className = 'sq ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
-        const key = r + ',' + c;
-        if (defSet.has(key)) sq.classList.add('hl-def');
-        if (state.selected && state.selected[0] === r && state.selected[1] === c) sq.classList.add('selected');
-        if (moveSet.has(key)) sq.classList.add('hl-move');
-        if (defMoveSet.has(key)) sq.classList.add('hl-def-move');
-        if (capSet.has(key)) sq.classList.add('hl-cap');
+    // ==================== إنشاء الرقعة ====================
+    function emptyBoard() {
+        return Array.from({ length: 10 }, () => Array(10).fill(null));
+    }
+    function startingBoard() {
+        const b = emptyBoard();
+        for (let c = 0; c < 10; c++) {
+            b[0][c] = { type: BACK_RANK[c], team: 1, promoted: false, hasMoved: false };
+            b[1][c] = { type: FRONT_RANK[c], team: 1, promoted: false, hasMoved: false };
+            b[8][c] = { type: FRONT_RANK[c], team: 0, promoted: false, hasMoved: false };
+            b[9][c] = { type: BACK_RANK[c], team: 0, promoted: false, hasMoved: false };
+        }
+        return b;
+    }
 
+    // ==================== قواعد الحركة والقتل ====================
+    function getDefenseZones(team) {
+        const set = new Set();
+        const dir = team === 0 ? -1 : 1;
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 10; c++) {
+                const p = state.board[r][c];
+                if (p && p.team === team && p.type === 'defender') {
+                    for (const [nr, nc] of [[r + dir, c], [r + dir, c - 1], [r + dir, c + 1]]) {
+                        if (inBounds(nr, nc)) set.add(nr + ',' + nc);
+                    }
+                }
+            }
+        }
+        return set;
+    }
+
+    function getLegalActions(r, c) {
         const p = state.board[r][c];
-        if (p) {
-          const el = document.createElement('div');
-          el.className = 'piece p' + p.team + (p.promoted ? ' promoted' : '');
-          const name = (p.promoted && PROMOTED_LABELS[p.type]) ? PROMOTED_LABELS[p.type] : PIECE_LABELS[p.type];
-          el.innerHTML = `<span>${PIECE_GLYPHS[p.type] || '◆'}</span><span class="tag">${name}</span>`;
-          sq.appendChild(el);
+        if (!p) return [];
+        const team = p.team;
+        const enemy = team === 0 ? 1 : 0;
+        const dir = team === 0 ? -1 : 1;
+        const enemyDef = getDefenseZones(enemy);
+        const res = [];
+
+        if (state.mode === 'test' && (state.overrides.freeMove || state.overrides.freeCapture)) {
+            for (let nr = 0; nr < 10; nr++) {
+                for (let nc = 0; nc < 10; nc++) {
+                    if (nr === r && nc === c) continue;
+                    const t = state.board[nr][nc];
+                    if (!t && state.overrides.freeMove) res.push({ r: nr, c: nc, kind: 'move' });
+                    else if (t && t.team !== team && state.overrides.freeCapture) res.push({ r: nr, c: nc, kind: 'attack' });
+                }
+            }
+            return res;
         }
-        sq.addEventListener('click', () => onSquareClick(r, c));
-        boardEl.appendChild(sq);
-      }
+
+        const ortho = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        const diag = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+        const all8 = ortho.concat(diag);
+
+        function slide(dirs, maxSteps) {
+            for (const [dr, dc] of dirs) {
+                for (let step = 1; step <= maxSteps; step++) {
+                    const nr = r + dr * step;
+                    const nc = c + dc * step;
+                    if (!inBounds(nr, nc)) break;
+                    const t = state.board[nr][nc];
+                    if (!t) {
+                        res.push({ r: nr, c: nc, kind: 'move' });
+                        if (enemyDef.has(nr + ',' + nc)) break;
+                    } else {
+                        if (t.team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
+                        break;
+                    }
+                }
+            }
+        }
+
+        switch (p.type) {
+            case 'leader':
+                slide(all8, 1);
+                break;
+            case 'warrior':
+                slide(all8, 5);
+                break;
+            case 'vanguard':
+                slide(ortho, 5);
+                break;
+            case 'archer':
+                slide(diag, 5);
+                break;
+            case 'infiltrator': {
+                const jumps = [[-2, -1], [-2, 1], [2, -1], [2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2]];
+                for (const [dr, dc] of jumps) {
+                    const nr = r + dr, nc = c + dc;
+                    if (!inBounds(nr, nc)) continue;
+                    const t = state.board[nr][nc];
+                    if (!t) res.push({ r: nr, c: nc, kind: 'move' });
+                    else if (t.team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
+                }
+                break;
+            }
+            case 'defender': {
+                for (const [dr, dc] of ortho) {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && !state.board[nr][nc]) {
+                        res.push({ r: nr, c: nc, kind: 'defense-move' });
+                    }
+                }
+                for (const [nr, nc] of [[r + dir, c], [r + dir, c - 1], [r + dir, c + 1]]) {
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
+                        res.push({ r: nr, c: nc, kind: 'attack' });
+                    }
+                }
+                break;
+            }
+            case 'sword': {
+                const r1 = r + dir;
+                if (inBounds(r1, c) && !state.board[r1][c]) {
+                    res.push({ r: r1, c, kind: 'move' });
+                    const r2 = r + dir * 2;
+                    if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && inBounds(r2, c) && !state.board[r2][c]) {
+                        res.push({ r: r2, c, kind: 'move' });
+                    }
+                }
+                for (const [nr, nc] of [[r1, c], [r1, c - 1], [r1, c + 1]]) {
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
+                        res.push({ r: nr, c: nc, kind: 'attack' });
+                    }
+                }
+                break;
+            }
+            case 'swordsman': {
+                for (const [dr, dc] of ortho) {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && !state.board[nr][nc]) res.push({ r: nr, c: nc, kind: 'move' });
+                }
+                for (const [dr, dc] of all8) {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
+                        res.push({ r: nr, c: nc, kind: 'attack' });
+                    }
+                }
+                break;
+            }
+            case 'spear': {
+                const r1 = r + dir;
+                if (inBounds(r1, c)) {
+                    if (!state.board[r1][c]) {
+                        res.push({ r: r1, c, kind: 'move' });
+                        const r2 = r + dir * 2;
+                        if (inBounds(r2, c)) {
+                            if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && !state.board[r2][c]) {
+                                res.push({ r: r2, c, kind: 'move' });
+                            } else if (state.board[r2][c] && state.board[r2][c].team === enemy) {
+                                res.push({ r: r2, c, kind: 'attack' });
+                            }
+                        }
+                    } else if (state.board[r1][c].team === enemy) {
+                        res.push({ r: r1, c, kind: 'attack' });
+                    }
+                }
+                for (const [nr, nc] of [[r1, c - 1], [r1, c + 1]]) {
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
+                        res.push({ r: nr, c: nc, kind: 'attack' });
+                    }
+                }
+                break;
+            }
+            case 'knight': {
+                for (const [dr, dc] of ortho) {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && !state.board[nr][nc]) res.push({ r: nr, c: nc, kind: 'move' });
+                }
+                for (const [dr, dc] of all8) {
+                    const nr = r + dr, nc = c + dc;
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
+                        res.push({ r: nr, c: nc, kind: 'attack' });
+                    }
+                }
+                for (const [dr, dc] of ortho) {
+                    const r1 = r + dr, c1 = c + dc;
+                    const r2 = r + dr * 2, c2 = c + dc * 2;
+                    if (inBounds(r2, c2) && !state.board[r1][c1] && state.board[r2][c2] && state.board[r2][c2].team === enemy) {
+                        res.push({ r: r2, c: c2, kind: 'attack' });
+                    }
+                }
+                break;
+            }
+        }
+        return res;
     }
 
-    const turnEl = document.getElementById('turnLabel');
-    if (state.gameOver) {
-      turnEl.textContent = `انتهت اللعبة! الفائز: ${state.names[state.gameOver]}`;
-    } else {
-      turnEl.textContent = `الدور: ${state.names[state.turn]} (فريق ${state.turn})`;
-    }
+    // ==================== تنفيذ الحركة والترقية ====================
+    function executeMove(fr, fc, act) {
+        const piece = state.board[fr][fc];
+        if (!piece) return;
+        const target = state.board[act.r][act.c];
+        const actorName = teamName(piece.team);
+        const dest = coordLabel(act.r, act.c);
 
-    const roomEl = document.getElementById('roomLabel');
-    if (state.mode === 'test') roomEl.textContent = 'الوضع: اختبار (Game Mode)';
-    else if (state.mode === 'online') roomEl.textContent = state.online.roomId ? `غرفة: ${state.online.roomId}` : 'أونلاين (غير متصل)';
-    else if (state.mode === 'bot') roomEl.textContent = `ضد البوت (مستوى ${state.botLevel})`;
-    else roomEl.textContent = 'الوضع: محلي';
-
-    const logEl = document.getElementById('moveLog');
-    logEl.innerHTML = state.logs.slice(0, 40).map(item => `<div>${item}</div>`).join('');
-
-    document.getElementById('onlineCard').style.display = state.mode === 'online' ? 'block' : 'none';
-    document.getElementById('testCard').style.display = state.mode === 'test' ? 'block' : 'none';
-  }
-
-  function onSquareClick(r, c) {
-    if (state.mode === 'test') {
-      const inspectBox = document.getElementById('inspectBox');
-      const existing = state.board[r][c];
-      const team = Number(document.getElementById('sandboxTeam').value);
-      const type = document.getElementById('sandboxType').value;
-
-      if (state.sandboxTool === 'place') {
-        state.board[r][c] = { team, type, promoted: false, moved: false, stunned: 0 };
-        state.selected = [r, c];
-        inspectBox.textContent = `تمت إضافة ${PIECE_LABELS[type]} (فريق ${team}) في (${r+1},${c+1}).`;
-        render();
-        return;
-      }
-      if (state.sandboxTool === 'remove') {
-        state.board[r][c] = null;
-        state.selected = null;
-        inspectBox.textContent = `تم حذف القطعة من (${r+1},${c+1}).`;
-        render();
-        return;
-      }
-      if (state.sandboxTool === 'promote') {
-        if (existing && (existing.type === 'sword' || existing.type === 'spear')) {
-          existing.promoted = !existing.promoted;
-          inspectBox.textContent = `تم تبديل الترقية في (${r+1},${c+1}) إلى: ${existing.promoted ? 'مُرقّى' : 'أساسي'}.`;
+        if (target) {
+            state.captured[piece.team].push(target.type);
+            pushLog(`${actorName}: ${PIECE_META[piece.type].label} قتل ${PIECE_META[target.type].label} (${dest})`);
         } else {
-          inspectBox.textContent = `الخانة (${r+1},${c+1}) لا تحتوي على سيف أو رمح.`;
+            pushLog(`${actorName}: ${PIECE_META[piece.type].label} ⟵ ${dest}`);
         }
-        render();
-        return;
-      }
-    }
 
-    if (state.gameOver) return;
-    if (state.mode === 'online' && state.online.roomId && state.turn !== state.online.playerTeam) return;
+        piece.hasMoved = true;
+        state.board[act.r][act.c] = piece;
+        state.board[fr][fc] = null;
+        state.lastMove = { fr, fc, tr: act.r, tc: act.c };
 
-    const clicked = state.board[r][c];
-    if (state.selected) {
-      const [r1, c1] = state.selected;
-      if (r1 === r && c1 === c) {
+        const promoRow = piece.team === 0 ? 0 : 9;
+        if (act.r === promoRow && piece.type === 'sword') {
+            piece.type = 'swordsman';
+            piece.promoted = true;
+            toast('ترقى السيف إلى السياف!');
+        } else if (act.r === promoRow && piece.type === 'spear') {
+            piece.type = 'knight';
+            piece.promoted = true;
+            toast('ترقى الرمح إلى الفارس!');
+        }
+
+        const capturedLeader = target && target.type === 'leader';
         state.selected = null;
-        render();
-        return;
-      }
-      const hl = getLegalMoves(state.board, r1, c1, state.enforceRules);
-      const isMove = hl.moves.some(([rr,cc]) => rr === r && cc === c) || hl.defMoves.some(([rr,cc]) => rr === r && cc === c);
-      const isCap = hl.captures.some(([rr,cc]) => rr === r && cc === c);
-      if (isMove || isCap) {
-        applyMove(r1, c1, r, c, isCap);
-        syncOnline();
-        render();
-        maybeBotTurn();
-        return;
-      }
-    }
+        state.actions = [];
 
-    if (clicked && clicked.team === state.turn) {
-      state.selected = [r, c];
-    } else {
-      state.selected = null;
-    }
-    render();
-  }
-
-  function maybeBotTurn() {
-    if (state.mode !== 'bot' || state.gameOver || state.turn !== 2) return;
-    setTimeout(() => {
-      const candidates = [];
-      for (let r = 0; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
-          const p = state.board[r][c];
-          if (!p || p.team !== 2) continue;
-          const hl = getLegalMoves(state.board, r, c, true);
-          for (const [nr, nc] of hl.captures) candidates.push({ r1:r, c1:c, r2:nr, c2:nc, cap:true });
-          for (const [nr, nc] of hl.moves) candidates.push({ r1:r, c1:c, r2:nr, c2:nc, cap:false });
-          for (const [nr, nc] of hl.defMoves) candidates.push({ r1:r, c1:c, r2:nr, c2:nc, cap:false });
+        if (capturedLeader && state.mode !== 'test') {
+            state.gameOver = true;
+            renderAll();
+            document.getElementById('victory-title').textContent = `فاز ${actorName}!`;
+            document.getElementById('victory-desc').textContent = 'تم أسر قائد الخصم.';
+            document.getElementById('victory-modal').classList.add('show');
+            syncOnline();
+            return;
         }
-      }
-      if (!candidates.length) return;
-      candidates.sort((a, b) => (b.cap ? 1 : 0) - (a.cap ? 1 : 0));
-      const pick = state.botLevel === 1
-        ? candidates[Math.floor(Math.random() * candidates.length)]
-        : candidates[0];
-      applyMove(pick.r1, pick.c1, pick.r2, pick.c2, pick.cap);
-      render();
-    }, 220);
-  }
 
-  function syncOnline() {
-    // واجهة مزامنة آمنة؛ تُفعّل عند توفر Firebase SDK
-    if (state.mode !== 'online' || !state.online.roomId) return;
-    document.getElementById('onlineStatus').textContent = `غرفة ${state.online.roomId} — تم تحديث الحالة محلياً`;
-  }
-
-  function newGame(empty = false) {
-    state.board = empty ? Array.from({ length: SIZE }, () => Array(SIZE).fill(null)) : initialBoard();
-    state.turn = 1;
-    state.selected = null;
-    state.gameOver = null;
-    state.logs = [];
-    render();
-  }
-
-  document.getElementById('modeSelect').addEventListener('change', (e) => {
-    state.mode = e.target.value;
-    if (state.mode === 'test') {
-      newGame(true);
-    } else {
-      render();
-      maybeBotTurn();
+        state.turn = state.turn === 0 ? 1 : 0;
+        renderAll();
+        syncOnline();
+        scheduleBot();
     }
-  });
-  document.getElementById('botLevelSelect').addEventListener('change', (e) => {
-    state.botLevel = Number(e.target.value);
-  });
-  document.getElementById('newGameBtn').addEventListener('click', () => newGame(state.mode === 'test'));
-  document.getElementById('rulesBtn').addEventListener('click', () => document.getElementById('rulesDialog').showModal());
-  document.getElementById('closeRulesBtn').addEventListener('click', () => document.getElementById('rulesDialog').close());
 
-  document.getElementById('saveNamesBtn').addEventListener('click', () => {
-    const n1 = document.getElementById('p1NameInput').value.trim();
-    const n2 = document.getElementById('p2NameInput').value.trim();
-    if (n1) state.names[1] = n1;
-    if (n2) state.names[2] = n2;
-    render();
-  });
-
-  document.getElementById('createRoomBtn').addEventListener('click', () => {
-    const code = 'QAS-' + Math.floor(1000 + Math.random() * 9000);
-    document.getElementById('roomCodeInput').value = code;
-    state.online.roomId = code;
-    state.online.playerTeam = 1;
-    document.getElementById('onlineStatus').textContent = `تم إنشاء الغرفة ${code} (أنت فريق 1)`;
-    render();
-  });
-  document.getElementById('joinRoomBtn').addEventListener('click', () => {
-    const code = document.getElementById('roomCodeInput').value.trim().toUpperCase();
-    if (!code) return;
-    state.online.roomId = code;
-    state.online.playerTeam = 2;
-    document.getElementById('onlineStatus').textContent = `انضممت للغرفة ${code} (أنت فريق 2)`;
-    render();
-  });
-
-  const setSandboxTool = (tool, btnId) => {
-    state.sandboxTool = tool;
-    for (const id of ['toolPlaceBtn', 'toolRemoveBtn', 'toolPromoteBtn']) {
-      document.getElementById(id).classList.toggle('active', id === btnId);
+    function removeAt(r, c) {
+        if (!state.board[r][c]) return;
+        const removed = state.board[r][c];
+        state.board[r][c] = null;
+        if (state.selected && state.selected.r === r && state.selected.c === c) {
+            state.selected = null;
+            state.actions = [];
+        }
+        pushLog(`🧪 حذف ${PIECE_META[removed.type].label} من ${coordLabel(r, c)}`);
+        renderAll();
     }
-  };
-  document.getElementById('toolPlaceBtn').addEventListener('click', () => setSandboxTool('place', 'toolPlaceBtn'));
-  document.getElementById('toolRemoveBtn').addEventListener('click', () => setSandboxTool('remove', 'toolRemoveBtn'));
-  document.getElementById('toolPromoteBtn').addEventListener('click', () => setSandboxTool('promote', 'toolPromoteBtn'));
 
-  document.getElementById('toggleRulesBtn').addEventListener('click', (e) => {
-    state.enforceRules = !state.enforceRules;
-    e.target.textContent = state.enforceRules ? 'القيود: مفعّلة' : 'القيود: معطّلة';
-    render();
-  });
-  document.getElementById('switchTurnBtn').addEventListener('click', () => {
-    state.turn = state.turn === 1 ? 2 : 1;
-    render();
-  });
-  document.getElementById('clearBoardBtn').addEventListener('click', () => newGame(true));
+    function onCellClick(r, c) {
+        state.inspected = { r, c };
 
-  document.getElementById('presetPromoBtn').addEventListener('click', () => {
-    newGame(true);
-    state.board[1][4] = { team: 1, type: 'sword', promoted: false, moved: true, stunned: 0 };
-    state.board[1][5] = { team: 1, type: 'spear', promoted: false, moved: true, stunned: 0 };
-    state.board[5][5] = { team: 2, type: 'leader', promoted: false, moved: false, stunned: 0 };
-    render();
-  });
-  document.getElementById('presetSpearBtn').addEventListener('click', () => {
-    newGame(true);
-    state.board[5][4] = { team: 1, type: 'spear', promoted: true, moved: true, stunned: 0 };
-    state.board[3][4] = { team: 2, type: 'warrior', promoted: false, moved: false, stunned: 0 };
-    state.board[4][3] = { team: 2, type: 'archer', promoted: false, moved: false, stunned: 0 };
-    state.board[4][5] = { team: 2, type: 'archer', promoted: false, moved: false, stunned: 0 };
-    render();
-  });
+        if (state.mode === 'test') {
+            if (state.testTool === 'delete') {
+                removeAt(r, c);
+                return;
+            }
+            if (state.testTool === 'place') {
+                const type = document.getElementById('test-piece-type').value;
+                const team = parseInt(document.getElementById('test-team').value, 10);
+                state.board[r][c] = {
+                    type,
+                    team,
+                    promoted: type === 'swordsman' || type === 'knight',
+                    hasMoved: false
+                };
+                pushLog(`🧪 أضاف ${PIECE_META[type].label} في ${coordLabel(r, c)}`);
+                renderAll();
+                return;
+            }
+            if (state.selected && state.overrides.instantCapture && state.board[r][c]) {
+                const src = state.board[state.selected.r][state.selected.c];
+                if (src && state.board[r][c].team !== src.team) {
+                    executeMove(state.selected.r, state.selected.c, { r, c, kind: 'attack' });
+                    return;
+                }
+            }
+        }
 
-  try {
-    document.getElementById('p1NameInput').value = state.names[1];
-    document.getElementById('p2NameInput').value = state.names[2];
-    newGame(false);
-  } catch (err) {
-    showError('حدث خطأ أثناء تهيئة اللعبة: ' + err.message);
-  }
+        if (state.gameOver || state.botThinking) return;
+        if (state.mode === 'pve' && state.turn !== state.humanTeam) return;
+        if (state.mode === 'online') {
+            if (!state.roomCode) return toast('أنشئ غرفة أو انضم لغرفة أولاً');
+            if (!state.onlineConnected) return toast('بانتظار انضمام الخصم');
+            if (state.turn !== state.onlineRole) return toast('ليس دورك الآن');
+        }
+
+        if (state.selected) {
+            const found = state.actions.find(a => a.r === r && a.c === c);
+            if (found) {
+                executeMove(state.selected.r, state.selected.c, found);
+                return;
+            }
+        }
+
+        const cellPiece = state.board[r][c];
+        if (cellPiece && cellPiece.team === state.turn) {
+            state.selected = { r, c };
+            state.actions = getLegalActions(r, c);
+        } else {
+            state.selected = null;
+            state.actions = [];
+        }
+        renderAll();
+    }
+
+    // ==================== الذكاء الاصطناعي ====================
+    function allMovesFor(team) {
+        const list = [];
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 10; c++) {
+                const p = state.board[r][c];
+                if (p && p.team === team) {
+                    for (const act of getLegalActions(r, c)) list.push({ fr: r, fc: c, act });
+                }
+            }
+        }
+        return list;
+    }
+
+    function evalBoard(team) {
+        let score = 0;
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 10; c++) {
+                const p = state.board[r][c];
+                if (!p) continue;
+                const v = PIECE_META[p.type].value;
+                score += p.team === team ? v : -v;
+            }
+        }
+        return score;
+    }
+
+    function scheduleBot() {
+        clearTimeout(botTimer);
+        if (state.gameOver || state.mode !== 'pve' || state.turn === state.humanTeam) {
+            state.botThinking = false;
+            document.getElementById('bot-badge').classList.remove('show');
+            return;
+        }
+        state.botThinking = true;
+        document.getElementById('bot-badge').classList.add('show');
+
+        botTimer = setTimeout(() => {
+            try {
+                const botTeam = state.turn;
+                const moves = allMovesFor(botTeam);
+                if (!moves.length) return;
+
+                let chosen = moves[Math.floor(Math.random() * moves.length)];
+                if (state.botDiff !== 'easy') {
+                    let best = -Infinity;
+                    for (const m of moves) {
+                        const src = state.board[m.fr][m.fc];
+                        const dst = state.board[m.act.r][m.act.c];
+                        state.board[m.act.r][m.act.c] = src;
+                        state.board[m.fr][m.fc] = null;
+                        let sc = evalBoard(botTeam) + (dst ? PIECE_META[dst.type].value * 0.4 : 0);
+                        if (state.botDiff === 'hard') {
+                            const opp = allMovesFor(botTeam === 0 ? 1 : 0);
+                            const threat = opp.some(om => om.act.r === m.act.r && om.act.c === m.act.c);
+                            if (threat) sc -= PIECE_META[src.type].value * 0.5;
+                        }
+                        state.board[m.fr][m.fc] = src;
+                        state.board[m.act.r][m.act.c] = dst;
+                        if (sc > best) { best = sc; chosen = m; }
+                    }
+                }
+                state.botThinking = false;
+                document.getElementById('bot-badge').classList.remove('show');
+                executeMove(chosen.fr, chosen.fc, chosen.act);
+            } catch (err) {
+                state.botThinking = false;
+                document.getElementById('bot-badge').classList.remove('show');
+                showError('خطأ في حركة البوت: ' + err.message);
+            }
+        }, 220);
+    }
+
+    // ==================== Firebase Firestore غير معطّل ====================
+    async function initFirebaseSafe() {
+        if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) return null;
+        try {
+            const cfg = JSON.parse(window.__firebase_config);
+            const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot }] = await Promise.all([
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+            ]);
+            const app = initializeApp(cfg);
+            const auth = getAuth(app);
+            const cred = await signInAnonymously(auth);
+            const db = getFirestore(app);
+            const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'qaswara-game';
+            firestoreApi = { db, uid: cred.user.uid, appId, doc, setDoc, getDoc, updateDoc, onSnapshot };
+            return firestoreApi;
+        } catch (err) {
+            return null;
+        }
+    }
+
+    async function syncOnline() {
+        if (state.mode !== 'online' || !state.roomCode || !firestoreApi) return;
+        try {
+            const { db, appId, doc, updateDoc } = firestoreApi;
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
+            await updateDoc(ref, {
+                boardJson: JSON.stringify(state.board),
+                turn: state.turn,
+                lastMove: state.lastMove,
+                captured: JSON.stringify(state.captured),
+                logs: state.logs.slice(0, 40),
+                gameOver: state.gameOver
+            });
+        } catch (e) {}
+    }
+
+    function subscribeRoom(code) {
+        if (!firestoreApi) return;
+        if (roomUnsub) roomUnsub();
+        const { db, appId, doc, onSnapshot } = firestoreApi;
+        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+        roomUnsub = onSnapshot(ref, (snap) => {
+            if (!snap.exists()) return;
+            const d = snap.data();
+            state.onlineConnected = Boolean(d.p2Uid);
+            document.getElementById('room-state-display').textContent = state.onlineConnected ? 'متصل' : 'بانتظار الخصم';
+            document.getElementById('online-badge').classList.add('show');
+            if (d.boardJson) state.board = JSON.parse(d.boardJson);
+            state.turn = d.turn != null ? d.turn : 0;
+            state.lastMove = d.lastMove || null;
+            if (d.captured) state.captured = JSON.parse(d.captured);
+            state.logs = d.logs || [];
+            state.gameOver = Boolean(d.gameOver);
+            state.selected = null;
+            state.actions = [];
+            renderAll();
+        });
+    }
+
+    // ==================== سيناريوهات وضع الاختبار ====================
+    function loadScenario(key) {
+        state.board = emptyBoard();
+        state.gameOver = false;
+        state.turn = 0;
+        const put = (r, c, type, team, hasMoved) => {
+            state.board[r][c] = { type, team, promoted: type === 'swordsman' || type === 'knight', hasMoved: hasMoved !== false };
+        };
+        const map = {
+            leader:      () => { put(5, 4, 'leader', 0); put(4, 4, 'sword', 1); put(4, 5, 'vanguard', 1); },
+            warrior:     () => { put(5, 4, 'warrior', 0); put(2, 4, 'sword', 1); put(5, 7, 'archer', 1); put(8, 1, 'vanguard', 1); },
+            vanguard:    () => { put(5, 4, 'vanguard', 0); put(2, 4, 'sword', 1); put(5, 8, 'spear', 1); put(8, 4, 'archer', 1); },
+            infiltrator: () => { put(5, 4, 'infiltrator', 0); put(3, 5, 'sword', 1); put(7, 3, 'archer', 1); put(4, 4, 'defender', 0); },
+            archer:      () => { put(5, 4, 'archer', 0); put(2, 7, 'sword', 1); put(8, 1, 'vanguard', 1); put(3, 2, 'defender', 0); },
+            defender:    () => { put(5, 4, 'defender', 0); put(4, 4, 'sword', 1); put(4, 3, 'archer', 1); put(4, 5, 'spear', 1); },
+            sword:       () => { put(6, 4, 'sword', 0, false); put(5, 3, 'sword', 1); put(5, 5, 'archer', 1); put(3, 4, 'vanguard', 1); },
+            spear:       () => { put(6, 4, 'spear', 0, false); put(4, 4, 'vanguard', 1); put(5, 3, 'sword', 1); put(5, 5, 'sword', 1); },
+            swordsman:   () => { put(5, 4, 'swordsman', 0); put(4, 4, 'sword', 1); put(4, 3, 'archer', 1); put(6, 5, 'vanguard', 1); put(5, 6, 'spear', 1); },
+            knight:      () => { put(5, 4, 'knight', 0); put(4, 4, 'sword', 1); put(3, 4, 'leader', 1); put(5, 6, 'archer', 1); put(6, 3, 'vanguard', 1); }
+        };
+        if (map[key]) map[key]();
+        const focus = { r: key === 'sword' || key === 'spear' ? 6 : 5, c: 4 };
+        state.selected = focus;
+        state.inspected = focus;
+        state.actions = getLegalActions(focus.r, focus.c);
+        pushLog(`🧪 سيناريو اختبار: ${PIECE_META[key].label}`);
+        renderAll();
+    }
+
+    // ==================== الرسم ====================
+    function buildLabels() {
+        const rl = document.getElementById('row-labels');
+        const cl = document.getElementById('col-labels');
+        rl.innerHTML = '';
+        cl.innerHTML = '';
+        for (let r = 0; r < 10; r++) {
+            const s = document.createElement('span');
+            s.textContent = String(10 - r);
+            rl.appendChild(s);
+        }
+        for (let c = 0; c < 10; c++) {
+            const s = document.createElement('span');
+            s.textContent = COLS[c];
+            cl.appendChild(s);
+        }
+    }
+
+    function renderBoard() {
+        const boardEl = document.getElementById('board');
+        boardEl.innerHTML = '';
+
+        const defSet = new Set();
+        if (state.selected) {
+            const sp = state.board[state.selected.r][state.selected.c];
+            if (sp && sp.type === 'defender') {
+                const dir = sp.team === 0 ? -1 : 1;
+                for (const [nr, nc] of [[state.selected.r + dir, state.selected.c], [state.selected.r + dir, state.selected.c - 1], [state.selected.r + dir, state.selected.c + 1]]) {
+                    if (inBounds(nr, nc)) defSet.add(nr + ',' + nc);
+                }
+            }
+        }
+
+        for (let r = 0; r < 10; r++) {
+            for (let c = 0; c < 10; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'cell-light' : 'cell-dark');
+
+                if (state.lastMove && ((state.lastMove.fr === r && state.lastMove.fc === c) || (state.lastMove.tr === r && state.lastMove.tc === c))) {
+                    cell.classList.add('hl-last-move');
+                }
+                if (state.selected && state.selected.r === r && state.selected.c === c) {
+                    cell.classList.add('hl-selected');
+                }
+                if (defSet.has(r + ',' + c)) cell.classList.add('hl-defense');
+
+                const act = state.actions.find(a => a.r === r && a.c === c);
+                if (act) {
+                    if (act.kind === 'attack') cell.classList.add('hl-attack');
+                    else if (act.kind === 'defense-move') cell.classList.add('hl-defense-move');
+                    else cell.classList.add('hl-move');
+                }
+
+                const p = state.board[r][c];
+                if (p) {
+                    const meta = PIECE_META[p.type] || { label: p.type, icon: '●' };
+                    const pDiv = document.createElement('div');
+                    pDiv.className = `piece piece-p${p.team}` + (p.promoted ? ' piece-promoted' : '');
+                    const badge = p.promoted ? '<span class="piece-badge">★</span>' : '';
+                    pDiv.innerHTML = `${badge}<span class="piece-icon">${meta.icon}</span><span class="piece-name">${meta.label}</span>`;
+                    cell.appendChild(pDiv);
+                }
+
+                cell.addEventListener('click', () => onCellClick(r, c));
+                cell.addEventListener('contextmenu', (e) => {
+                    if (state.mode === 'test') { e.preventDefault(); removeAt(r, c); }
+                });
+                boardEl.appendChild(cell);
+            }
+        }
+    }
+
+    function renderLogs() {
+        const el = document.getElementById('move-log');
+        el.innerHTML = state.logs.map(m => `<div class="log-item">${m}</div>`).join('');
+    }
+
+    function renderAll() {
+        renderBoard();
+        document.getElementById('turn-text').textContent = state.gameOver ? 'انتهت اللعبة' : `دور ${teamName(state.turn)}`;
+        document.getElementById('turn-dot').style.background = state.turn === 0 ? '#fbbf24' : '#ef4444';
+        document.getElementById('test-badge').classList.toggle('show', state.mode === 'test');
+
+        const c0 = state.captured[0], c1 = state.captured[1];
+        document.getElementById('cap-total').textContent = String(c0.length + c1.length);
+        document.getElementById('cap-0').innerHTML = c0.length ? c0.map(t => `<span class="cap-chip">${PIECE_META[t].icon} ${PIECE_META[t].label}</span>`).join('') : 'لا يوجد';
+        document.getElementById('cap-1').innerHTML = c1.length ? c1.map(t => `<span class="cap-chip">${PIECE_META[t].icon} ${PIECE_META[t].label}</span>`).join('') : 'لا يوجد';
+
+        const insp = document.getElementById('inspector-box');
+        if (state.inspected) {
+            const { r, c } = state.inspected;
+            const p = state.board[r][c];
+            insp.textContent = p
+                ? `${coordLabel(r, c)} • ${PIECE_META[p.type].label} (فريق ${p.team}) • ${p.promoted ? 'مُرقّى' : 'أساسي'}`
+                : `${coordLabel(r, c)} • فارغ`;
+        }
+    }
+
+    function setMode(mode) {
+        clearTimeout(botTimer);
+        state.botThinking = false;
+        document.getElementById('bot-badge').classList.remove('show');
+        state.mode = mode;
+        state.selected = null;
+        state.actions = [];
+        state.gameOver = false;
+        state.captured = [[], []];
+        state.logs = [];
+        document.getElementById('victory-modal').classList.remove('show');
+
+        for (const id of ['tab-pvp', 'tab-pve', 'tab-online', 'tab-test']) {
+            const btn = document.getElementById(id);
+            btn.className = 'btn ' + (id === 'tab-' + mode ? 'btn-active-tab' : 'btn-ghost');
+        }
+        document.getElementById('panel-pve').classList.toggle('show', mode === 'pve');
+        document.getElementById('panel-online').classList.toggle('show', mode === 'online');
+        document.getElementById('panel-test').classList.toggle('show', mode === 'test');
+        document.getElementById('p2-name-field').style.display = mode === 'pvp' ? 'flex' : 'none';
+
+        if (mode === 'test') {
+            state.board = emptyBoard();
+            pushLog('وضع الاختبار (Game Mode): لوح 10×10 فارغ.');
+        } else {
+            state.board = startingBoard();
+            pushLog(`بدأت الجولة (${mode === 'pve' ? 'ضد البوت' : mode === 'online' ? 'أونلاين' : 'محلي'}).`);
+        }
+        state.turn = 0;
+        renderLogs();
+        renderAll();
+        scheduleBot();
+    }
+
+    // ==================== ربط الأحداث ====================
+    function bindEvents() {
+        document.getElementById('dismiss-error-btn').addEventListener('click', () => document.getElementById('error-banner').classList.remove('show'));
+        document.getElementById('restart-btn').addEventListener('click', () => setMode(state.mode));
+        document.getElementById('play-again-btn').addEventListener('click', () => setMode(state.mode));
+        document.getElementById('toggle-rules-btn').addEventListener('click', () => document.getElementById('rules-modal').classList.add('show'));
+        document.getElementById('close-rules-btn').addEventListener('click', () => document.getElementById('rules-modal').classList.remove('show'));
+
+        document.getElementById('tab-pvp').addEventListener('click', () => setMode('pvp'));
+        document.getElementById('tab-pve').addEventListener('click', () => setMode('pve'));
+        document.getElementById('tab-online').addEventListener('click', () => setMode('online'));
+        document.getElementById('tab-test').addEventListener('click', () => setMode('test'));
+
+        document.getElementById('bot-diff').addEventListener('change', (e) => { state.botDiff = e.target.value; });
+        document.getElementById('human-team').addEventListener('change', (e) => { state.humanTeam = parseInt(e.target.value, 10); setMode('pve'); });
+
+        document.getElementById('p1-name').addEventListener('input', renderAll);
+        document.getElementById('p2-name').addEventListener('input', renderAll);
+
+        const setTool = (t) => {
+            state.testTool = t;
+            document.getElementById('tool-play').className = 'btn ' + (t === 'play' ? 'btn-active-tool' : 'btn-ghost');
+            document.getElementById('tool-place').className = 'btn ' + (t === 'place' ? 'btn-active-tool' : 'btn-ghost');
+            document.getElementById('tool-delete').className = 'btn ' + (t === 'delete' ? 'btn-active-tool' : 'btn-ghost');
+        };
+        document.getElementById('tool-play').addEventListener('click', () => setTool('play'));
+        document.getElementById('tool-place').addEventListener('click', () => setTool('place'));
+        document.getElementById('tool-delete').addEventListener('click', () => setTool('delete'));
+
+        document.getElementById('test-toggle-promo').addEventListener('click', () => {
+            if (!state.selected) return toast('اختر قطعة أولاً');
+            const p = state.board[state.selected.r][state.selected.c];
+            if (!p) return;
+            if (p.type === 'sword') { p.type = 'swordsman'; p.promoted = true; }
+            else if (p.type === 'swordsman') { p.type = 'sword'; p.promoted = false; }
+            else if (p.type === 'spear') { p.type = 'knight'; p.promoted = true; }
+            else if (p.type === 'knight') { p.type = 'spear'; p.promoted = false; }
+            else p.promoted = !p.promoted;
+            state.actions = getLegalActions(state.selected.r, state.selected.c);
+            renderAll();
+        });
+        document.getElementById('test-switch-turn').addEventListener('click', () => {
+            state.turn = state.turn === 0 ? 1 : 0;
+            renderAll();
+        });
+        document.getElementById('ov-free-move').addEventListener('change', (e) => { state.overrides.freeMove = e.target.checked; if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c); renderBoard(); });
+        document.getElementById('ov-free-capture').addEventListener('change', (e) => { state.overrides.freeCapture = e.target.checked; if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c); renderBoard(); });
+        document.getElementById('ov-instant-capture').addEventListener('change', (e) => { state.overrides.instantCapture = e.target.checked; });
+
+        document.getElementById('test-clear-btn').addEventListener('click', () => { state.board = emptyBoard(); state.selected = null; state.actions = []; renderAll(); });
+        document.getElementById('test-reset-btn').addEventListener('click', () => { state.board = startingBoard(); state.selected = null; state.actions = []; renderAll(); });
+
+        document.querySelectorAll('#scenario-buttons [data-scenario]').forEach(btn => {
+            btn.addEventListener('click', () => loadScenario(btn.getAttribute('data-scenario')));
+        });
+
+        document.getElementById('create-room-btn').addEventListener('click', async () => {
+            const api = firestoreApi || await initFirebaseSafe();
+            if (!api) return toast('إعدادات Firebase غير متوفرة في هذه البيئة');
+            const code = 'QAS-' + Math.floor(1000 + Math.random() * 9000);
+            state.board = startingBoard();
+            state.turn = 0;
+            state.roomCode = code;
+            state.onlineRole = 0;
+            await api.setDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code), {
+                p1Uid: api.uid, p2Uid: null, boardJson: JSON.stringify(state.board), turn: 0, gameOver: false, logs: [`غرفة ${code}`]
+            });
+            document.getElementById('room-code-display').textContent = code;
+            document.getElementById('room-status-box').style.display = 'block';
+            subscribeRoom(code);
+            toast('تم إنشاء الغرفة: ' + code);
+        });
+
+        document.getElementById('join-room-btn').addEventListener('click', async () => {
+            const api = firestoreApi || await initFirebaseSafe();
+            if (!api) return toast('إعدادات Firebase غير متوفرة في هذه البيئة');
+            const code = (document.getElementById('join-code-input').value || '').trim().toUpperCase();
+            if (!code) return toast('أدخل كود الغرفة');
+            const ref = api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code);
+            const snap = await api.getDoc(ref);
+            if (!snap.exists()) return toast('الغرفة غير موجودة');
+            await api.updateDoc(ref, { p2Uid: api.uid });
+            state.roomCode = code;
+            state.onlineRole = 1;
+            document.getElementById('room-code-display').textContent = code;
+            document.getElementById('room-status-box').style.display = 'block';
+            subscribeRoom(code);
+            toast('تم الانضمام: ' + code);
+        });
+
+        document.getElementById('leave-room-btn').addEventListener('click', () => {
+            if (roomUnsub) roomUnsub();
+            roomUnsub = null;
+            state.roomCode = null;
+            state.onlineRole = 0;
+            state.onlineConnected = false;
+            document.getElementById('room-status-box').style.display = 'none';
+            document.getElementById('online-badge').classList.remove('show');
+        });
+    }
+
+    // ==================== التشغيل الآمن ====================
+    try {
+        initPwaManifestAndIcons();
+        bindPwaEvents();
+        updateNetworkAndPwaBadges();
+        buildLabels();
+        bindEvents();
+        setMode('pvp');
+        initServiceWorkerSafe();
+        initFirebaseSafe();
+    } catch (err) {
+        console.error(err);
+        showError('تعذّر تشغيل اللعبة: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
+    }
 })();
 </script>
 </body>
