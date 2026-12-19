@@ -223,16 +223,32 @@
         .piece-promoted { box-shadow: 0 0 10px rgba(250, 204, 21, 0.85), 0 3px 6px rgba(0, 0, 0, 0.6); }
         .piece-badge { position: absolute; top: 2px; left: 3px; font-size: 9px; line-height: 1; background: rgba(0, 0, 0, 0.72); color: #fde047; padding: 1px 3px; border-radius: 4px; }
         .piece-threatened {
-            box-shadow: 0 0 0 1.5px rgba(239, 68, 68, 0.58), 0 0 5px rgba(239, 68, 68, 0.28) !important;
+            box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.85), 0 0 10px rgba(239, 68, 68, 0.55) !important;
         }
         .cell-threat-source::before {
             content: '';
             position: absolute;
             inset: 0;
-            box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.28);
+            box-shadow: inset 0 0 0 1.5px rgba(248, 113, 113, 0.52);
             pointer-events: none;
             z-index: 1;
         }
+        .threat-banner {
+            display: none;
+            background: rgba(69, 10, 10, 0.88);
+            border: 1px solid rgba(248, 113, 113, 0.55);
+            color: #fecaca;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .threat-banner.show { display: flex; }
         .piece-icon { font-size: clamp(11px, 1.8vw, 17px); line-height: 1; }
         .piece-name { font-size: clamp(8px, 1.2vw, 11px); line-height: 1.1; margin-top: 1px; white-space: nowrap; }
 
@@ -385,6 +401,13 @@
 
     <main>
         <section class="board-column">
+            <div id="online-threat-banner" class="threat-banner">
+                <span id="online-threat-banner-text">طلب تفعيل مؤشر التهديد من الخصم</span>
+                <div style="display:flex;gap:6px;">
+                    <button id="accept-threat-btn" class="btn btn-emerald" style="padding:4px 10px;font-size:11px;">موافقة وتفعيل</button>
+                    <button id="decline-threat-btn" class="btn btn-red" style="padding:4px 10px;font-size:11px;">رفض</button>
+                </div>
+            </div>
             <div class="status-bar">
                 <div class="turn-indicator">
                     <span id="turn-dot" class="dot"></span>
@@ -639,6 +662,7 @@
                 <div class="auth-stat"><strong id="acc-stat-wins">0</strong><span>الانتصارات</span></div>
                 <div class="auth-stat"><strong id="acc-stat-losses">0</strong><span>الهزائم</span></div>
             </div>
+            <div id="acc-breakdown-box" class="inspector-box" style="margin-bottom:10px;"></div>
             <div class="field">
                 <label for="acc-edit-name">تعديل الاسم المعروض:</label>
                 <div class="row-2">
@@ -880,7 +904,32 @@
 
     const accountState = { user: null, isGuest: true };
 
-    function createDefaultStats() { return { games: 0, wins: 0, losses: 0 }; }
+    function createDefaultStats() {
+        return {
+            games: 0, wins: 0, losses: 0,
+            onlineWins: 0, onlineLosses: 0,
+            botEasyWins: 0, botEasyLosses: 0,
+            botMediumWins: 0, botMediumLosses: 0,
+            botHardWins: 0, botHardLosses: 0
+        };
+    }
+    function normalizeStats(raw) {
+        const d = createDefaultStats();
+        const s = raw || {};
+        return {
+            games: Number(s.games) || 0,
+            wins: Number(s.wins) || 0,
+            losses: Number(s.losses) || 0,
+            onlineWins: Number(s.onlineWins) || 0,
+            onlineLosses: Number(s.onlineLosses) || 0,
+            botEasyWins: Number(s.botEasyWins) || 0,
+            botEasyLosses: Number(s.botEasyLosses) || 0,
+            botMediumWins: Number(s.botMediumWins) || 0,
+            botMediumLosses: Number(s.botMediumLosses) || 0,
+            botHardWins: Number(s.botHardWins) || 0,
+            botHardLosses: Number(s.botHardLosses) || 0
+        };
+    }
     function normalizeEmail(email) { return (email || '').trim().toLowerCase(); }
 
     function randomSaltHex() {
@@ -1286,24 +1335,32 @@
     }
 
     async function recordMatchOutcome(winnerTeam) {
-        if (state.mode === 'test') return;
+        if (state.mode !== 'pve' && !(state.mode === 'online' && state.roomCode)) return;
         let isWin = false;
         let isLoss = false;
+        let sourceKey = '';
         if (state.mode === 'pve') {
             isWin = winnerTeam === state.humanTeam;
             isLoss = !isWin;
+            sourceKey = state.botDiff === 'easy' ? 'botEasy' : (state.botDiff === 'hard' ? 'botHard' : 'botMedium');
         } else if (state.mode === 'online' && state.roomCode) {
             isWin = winnerTeam === state.onlineRole;
             isLoss = !isWin;
-        } else {
-            return;
+            sourceKey = 'online';
         }
+        if (!sourceKey) return;
 
         if (!accountState.user) loadGuestAccountState();
-        const stats = accountState.user.stats || createDefaultStats();
-        stats.games = (Number(stats.games) || 0) + 1;
-        if (isWin) stats.wins = (Number(stats.wins) || 0) + 1;
-        if (isLoss) stats.losses = (Number(stats.losses) || 0) + 1;
+        const stats = normalizeStats(accountState.user.stats);
+        stats.games += 1;
+        if (isWin) {
+            stats.wins += 1;
+            stats[sourceKey + 'Wins'] += 1;
+        }
+        if (isLoss) {
+            stats.losses += 1;
+            stats[sourceKey + 'Losses'] += 1;
+        }
         accountState.user.stats = stats;
 
         if (accountState.isGuest) {
@@ -1349,9 +1406,20 @@
             document.getElementById('acc-display-name').textContent = user.displayName || user.qId;
             document.getElementById('acc-q-id').textContent = user.qId || playerId;
             document.getElementById('acc-email').textContent = accountState.isGuest ? 'ضيف (هوية محلية)' : ((user.email || '---') + (user.provider === 'google' ? ' • Google' : ''));
-            document.getElementById('acc-stat-games').textContent = String(user.stats?.games || 0);
-            document.getElementById('acc-stat-wins').textContent = String(user.stats?.wins || 0);
-            document.getElementById('acc-stat-losses').textContent = String(user.stats?.losses || 0);
+            const st = normalizeStats(user.stats);
+            document.getElementById('acc-stat-games').textContent = String(st.games);
+            document.getElementById('acc-stat-wins').textContent = String(st.wins);
+            document.getElementById('acc-stat-losses').textContent = String(st.losses);
+            const brEl = document.getElementById('acc-breakdown-box');
+            if (brEl) {
+                brEl.innerHTML = `
+                    <div style="font-weight:800;color:#fbbf24;margin-bottom:4px;">تفصيل النتائج حسب الطور (بدون المحلي والاختبار):</div>
+                    <div>🌐 أونلاين: فوز <strong>${st.onlineWins}</strong> • خسارة <strong>${st.onlineLosses}</strong></div>
+                    <div>🤖 بوت سهل: فوز <strong>${st.botEasyWins}</strong> • خسارة <strong>${st.botEasyLosses}</strong></div>
+                    <div>🤖 بوت متوسط: فوز <strong>${st.botMediumWins}</strong> • خسارة <strong>${st.botMediumLosses}</strong></div>
+                    <div>🤖 بوت صعب: فوز <strong>${st.botHardWins}</strong> • خسارة <strong>${st.botHardLosses}</strong></div>
+                `;
+            }
             const editInput = document.getElementById('acc-edit-name');
             if (editInput && document.activeElement !== editInput) {
                 editInput.value = user.displayName || '';
@@ -1385,7 +1453,8 @@
         overrides: { freeTurns: false, freeMove: false, freeCapture: false, instantCapture: false },
         roomCode: null, roomVisibility: 'public', onlineRole: 0, onlineConnected: false,
         usingLocalLobby: true, publicRooms: [], onlineCount: 1, winnerTeam: null, matchRecorded: false,
-        showThreatIndicators: false
+        showThreatIndicators: false,
+        threatConsent: { enabled: false, requestedBy: null, status: 'none' }
     };
 
     let botTimer = null;
@@ -2083,6 +2152,23 @@
         state.lastMove = d.lastMove || null;
         if (d.captured) state.captured = JSON.parse(d.captured);
         state.logs = d.logs || [];
+        const prevThreatEnabled = state.threatConsent.enabled;
+        if (d.threatConsent) {
+            state.threatConsent = {
+                enabled: Boolean(d.threatConsent.enabled),
+                requestedBy: d.threatConsent.requestedBy ?? null,
+                status: d.threatConsent.status || 'none'
+            };
+            state.showThreatIndicators = state.threatConsent.enabled;
+            const optChk = document.getElementById('opt-threat-indicators');
+            if (optChk) optChk.checked = state.showThreatIndicators;
+            if (state.threatConsent.enabled && !prevThreatEnabled) {
+                toast('تم تفعيل مؤشر التهديد (رؤية القطع المهددة) للطرفين');
+            } else if (state.threatConsent.status === 'declined' && state.threatConsent.requestedBy === state.onlineRole) {
+                toast('رفض الطرف الآخر تفعيل مؤشر التهديد');
+            }
+        }
+        renderThreatConsentBanner();
         const wasGameOver = state.gameOver;
         state.gameOver = Boolean(d.gameOver);
         state.winnerTeam = (d.winnerTeam === 0 || d.winnerTeam === 1) ? d.winnerTeam : null;
@@ -2524,6 +2610,49 @@
         scheduleBot();
     }
 
+    function renderThreatConsentBanner() {
+        const banner = document.getElementById('online-threat-banner');
+        const txt = document.getElementById('online-threat-banner-text');
+        if (!banner || !txt) return;
+        const show = state.mode === 'online' && Boolean(state.roomCode) &&
+            state.threatConsent.status === 'pending' &&
+            state.threatConsent.requestedBy !== null &&
+            state.threatConsent.requestedBy !== state.onlineRole;
+        banner.classList.toggle('show', show);
+        if (show) {
+            txt.textContent = 'الطرف الآخر يطلب تفعيل مؤشر التهديد (رؤية القطع المهددة للطرفين)';
+        }
+    }
+
+    async function updateOnlineThreatConsent(nextConsent) {
+        state.threatConsent = { ...nextConsent };
+        state.showThreatIndicators = Boolean(nextConsent.enabled);
+        const optChk = document.getElementById('opt-threat-indicators');
+        if (optChk) optChk.checked = state.showThreatIndicators;
+        renderThreatConsentBanner();
+        renderBoard();
+
+        if (!state.roomCode) return;
+        const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+        if (localRooms[state.roomCode]) {
+            localRooms[state.roomCode].threatConsent = nextConsent;
+            localRooms[state.roomCode].updatedAt = Date.now();
+            writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+        }
+        if (lobbyChannel) {
+            lobbyChannel.postMessage({ type: 'room_state', code: state.roomCode, room: localRooms[state.roomCode] || { threatConsent: nextConsent } });
+        }
+        if (firestoreApi) {
+            try {
+                const { db, appId, doc, updateDoc } = firestoreApi;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode), {
+                    threatConsent: nextConsent,
+                    updatedAt: Date.now()
+                });
+            } catch (e) {}
+        }
+    }
+
     function bindEvents() {
         document.getElementById('dismiss-error-btn').addEventListener('click', () => document.getElementById('error-banner').classList.remove('show'));
         document.getElementById('restart-btn').addEventListener('click', () => setMode(state.mode));
@@ -2561,9 +2690,30 @@
         document.getElementById('p1-name').addEventListener('input', () => { renderAll(); sendHeartbeat(); });
         document.getElementById('p2-name').addEventListener('input', renderAll);
         document.getElementById('opt-threat-indicators').addEventListener('change', (e) => {
-            state.showThreatIndicators = Boolean(e.target.checked);
+            const want = Boolean(e.target.checked);
+            if (state.mode === 'online' && state.roomCode) {
+                if (!want) {
+                    updateOnlineThreatConsent({ enabled: false, requestedBy: null, status: 'none' });
+                    toast('تم إيقاف مؤشر التهديد للطرفين');
+                    return;
+                }
+                e.target.checked = state.threatConsent.enabled;
+                if (state.threatConsent.enabled) return toast('مؤشر التهديد مفعّل بالفعل للطرفين');
+                updateOnlineThreatConsent({ enabled: false, requestedBy: state.onlineRole, status: 'pending' });
+                toast('تم إرسال طلب تفعيل مؤشر التهديد للطرف الآخر');
+                return;
+            }
+            state.showThreatIndicators = want;
             renderBoard();
             toast(state.showThreatIndicators ? 'تم تفعيل مؤشر التهديد للطرفين' : 'تم إيقاف مؤشر التهديد');
+        });
+        document.getElementById('accept-threat-btn').addEventListener('click', () => {
+            updateOnlineThreatConsent({ enabled: true, requestedBy: state.threatConsent.requestedBy, status: 'accepted' });
+            toast('تمت الموافقة وتفعيل مؤشر التهديد للطرفين');
+        });
+        document.getElementById('decline-threat-btn').addEventListener('click', () => {
+            updateOnlineThreatConsent({ enabled: false, requestedBy: state.threatConsent.requestedBy, status: 'declined' });
+            toast('تم رفض طلب تفعيل مؤشر التهديد');
         });
 
         document.getElementById('create-public-room-btn').addEventListener('click', () => createRoom('public'));
