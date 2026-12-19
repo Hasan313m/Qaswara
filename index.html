@@ -1152,12 +1152,20 @@
     async function handleGoogleSignIn() {
         const api = firebaseAuthApi || await initFirebaseAuthSafe();
         if (!api || !api.GoogleAuthProvider) {
-            return toast('تعذّر تهيئة Firebase Auth؛ استخدم الدخول كضيف أو البريد');
+            return toast('Google (auth/not-initialized): تعذّر تهيئة Firebase Auth');
         }
+
         const provider = new api.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
 
         const isMobileOrStandalone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || isStandaloneMode();
+
+        const formatGoogleError = (err, fallbackCode) => {
+            const code = (err && err.code) ? err.code : fallbackCode;
+            const msg = (err && err.message) ? err.message : 'خطأ غير معروف';
+            console.error('[GoogleSignIn Error]', code, msg, err);
+            return `Google (${code}): ${msg}`;
+        };
 
         if (!isMobileOrStandalone && api.signInWithPopup) {
             try {
@@ -1169,13 +1177,10 @@
             } catch (err) {
                 const code = err && err.code ? err.code : '';
                 if (code === 'auth/popup-closed-by-user') {
-                    return toast('تم إلغاء تسجيل الدخول عبر Google');
+                    return toast(formatGoogleError(err, 'auth/popup-closed-by-user'));
                 }
-                if (code === 'auth/unauthorized-domain') {
-                    return toast('أضف نطاق الصفحة في Firebase Console > Authentication > Authorized domains');
-                }
-                if (code === 'auth/operation-not-allowed') {
-                    return toast('فعّل مزود Google في Firebase Console > Authentication > Sign-in method');
+                if (code !== 'auth/popup-blocked' && code !== 'auth/operation-not-supported-in-this-environment') {
+                    return toast(formatGoogleError(err, 'auth/popup-failed'));
                 }
             }
         }
@@ -1186,17 +1191,11 @@
                 await api.signInWithRedirect(api.auth, provider);
                 return;
             } catch (err) {
-                const code = err && err.code ? err.code : '';
-                if (code === 'auth/unauthorized-domain') {
-                    return toast('أضف نطاق الصفحة في Firebase Console > Authentication > Authorized domains');
-                }
-                if (code === 'auth/operation-not-allowed') {
-                    return toast('فعّل مزود Google في Firebase Console > Authentication > Sign-in method');
-                }
+                return toast(formatGoogleError(err, 'auth/redirect-failed'));
             }
         }
 
-        toast('تعذّر فتح Google Sign-In؛ استخدم الدخول كضيف أو البريد الإلكتروني');
+        toast('Google (auth/unavailable): تعذّر فتح Google Sign-In');
     }
 
     async function handleSaveDisplayName() {
