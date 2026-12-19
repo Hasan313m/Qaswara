@@ -21,11 +21,7 @@
             color: #f5f5f4;
             overflow-x: hidden;
         }
-        .app-shell {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
+        .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
         .error-banner {
             display: none;
             background: #450a0a;
@@ -55,8 +51,9 @@
             color: inherit;
             background: #292524;
         }
-        .btn:hover { filter: brightness(1.1); }
-        .btn:active { transform: scale(0.98); }
+        .btn:hover:not(:disabled) { filter: brightness(1.1); }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; }
         .btn-amber { background: #f59e0b; color: #1c1917; }
         .btn-emerald { background: #059669; color: #ffffff; }
         .btn-purple { background: #7c3aed; color: #ffffff; }
@@ -64,6 +61,8 @@
         .btn-ghost { background: #1c1917; border-color: #44403c; color: #e7e5e4; }
         .btn-active-tab { background: #d97706 !important; color: #1c1917 !important; border-color: #fbbf24 !important; }
         .btn-active-tool { background: #7c3aed !important; color: #ffffff !important; border-color: #c4b5fd !important; }
+        .btn-install { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1917; border-color: #fde68a; }
+        .btn-account { background: #1e293b; border-color: #38bdf8; color: #e0f2fe; }
 
         header {
             background: rgba(12, 10, 9, 0.92);
@@ -94,7 +93,16 @@
         }
         .brand h1 { margin: 0; font-size: 20px; font-weight: 900; color: #fbbf24; }
         .brand p { margin: 2px 0 0; font-size: 12px; color: #a8a29e; }
-        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .player-pill {
+            background: #1c1917;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fde68a;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+        }
 
         main {
             flex: 1;
@@ -103,13 +111,11 @@
             margin: 0 auto;
             padding: 16px;
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 390px;
+            grid-template-columns: minmax(0, 1fr) 410px;
             gap: 20px;
             align-items: start;
         }
-        @media (max-width: 980px) {
-            main { grid-template-columns: 1fr; }
-        }
+        @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
 
         .board-column { display: flex; flex-direction: column; align-items: center; width: 100%; }
         .status-bar {
@@ -143,7 +149,9 @@
         .badge-test { background: #3b0764; color: #e9d5ff; border: 1px solid #a855f7; }
         .badge-offline { background: #422006; color: #fde68a; border: 1px solid #f59e0b; }
         .badge-standalone { background: #172554; color: #bfdbfe; border: 1px solid #60a5fa; }
-        .btn-install { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1917; border-color: #fde68a; }
+
+        .board-wrapper {
+            display: grid;
             grid-template-columns: 22px minmax(0, 1fr);
             grid-template-rows: minmax(0, 1fr) 22px;
             gap: 4px;
@@ -189,51 +197,12 @@
         .cell-light { background: #3a2d25; }
         .cell-dark { background: #211813; }
 
-        .hl-move::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(139, 69, 19, 0.78);
-            box-shadow: inset 0 0 0 2px #d2691e;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .hl-attack::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(220, 38, 38, 0.78);
-            box-shadow: inset 0 0 0 2px #fca5a5;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .hl-defense::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(22, 163, 74, 0.68);
-            box-shadow: inset 0 0 0 2px #4ade80;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .hl-defense-move::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: rgba(134, 239, 172, 0.78);
-            box-shadow: inset 0 0 0 2px #15803d;
-            pointer-events: none;
-            z-index: 1;
-        }
-        .hl-selected {
-            box-shadow: inset 0 0 0 3px #facc15 !important;
-            filter: brightness(1.18);
-            z-index: 3;
-        }
-        .hl-last-move {
-            outline: 2px dashed rgba(250, 204, 21, 0.6);
-            outline-offset: -3px;
-        }
+        .hl-move::after { content: ''; position: absolute; inset: 0; background: rgba(139, 69, 19, 0.78); box-shadow: inset 0 0 0 2px #d2691e; pointer-events: none; z-index: 1; }
+        .hl-attack::after { content: ''; position: absolute; inset: 0; background: rgba(220, 38, 38, 0.78); box-shadow: inset 0 0 0 2px #fca5a5; pointer-events: none; z-index: 1; }
+        .hl-defense::after { content: ''; position: absolute; inset: 0; background: rgba(22, 163, 74, 0.68); box-shadow: inset 0 0 0 2px #4ade80; pointer-events: none; z-index: 1; }
+        .hl-defense-move::after { content: ''; position: absolute; inset: 0; background: rgba(134, 239, 172, 0.78); box-shadow: inset 0 0 0 2px #15803d; pointer-events: none; z-index: 1; }
+        .hl-selected { box-shadow: inset 0 0 0 3px #facc15 !important; filter: brightness(1.18); z-index: 3; }
+        .hl-last-move { outline: 2px dashed rgba(250, 204, 21, 0.6); outline-offset: -3px; }
 
         .piece {
             width: 85%;
@@ -249,30 +218,10 @@
             pointer-events: none;
             box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
         }
-        .piece-p0 {
-            background: linear-gradient(145deg, #fef3c7, #d97706);
-            color: #451a03;
-            border: 1.5px solid #fef9c3;
-        }
-        .piece-p1 {
-            background: linear-gradient(145deg, #b91c1c, #450a0a);
-            color: #fef2f2;
-            border: 1.5px solid #fca5a5;
-        }
-        .piece-promoted {
-            box-shadow: 0 0 10px rgba(250, 204, 21, 0.85), 0 3px 6px rgba(0, 0, 0, 0.6);
-        }
-        .piece-badge {
-            position: absolute;
-            top: 2px;
-            left: 3px;
-            font-size: 9px;
-            line-height: 1;
-            background: rgba(0, 0, 0, 0.72);
-            color: #fde047;
-            padding: 1px 3px;
-            border-radius: 4px;
-        }
+        .piece-p0 { background: linear-gradient(145deg, #fef3c7, #d97706); color: #451a03; border: 1.5px solid #fef9c3; }
+        .piece-p1 { background: linear-gradient(145deg, #b91c1c, #450a0a); color: #fef2f2; border: 1.5px solid #fca5a5; }
+        .piece-promoted { box-shadow: 0 0 10px rgba(250, 204, 21, 0.85), 0 3px 6px rgba(0, 0, 0, 0.6); }
+        .piece-badge { position: absolute; top: 2px; left: 3px; font-size: 9px; line-height: 1; background: rgba(0, 0, 0, 0.72); color: #fde047; padding: 1px 3px; border-radius: 4px; }
         .piece-icon { font-size: clamp(11px, 1.8vw, 17px); line-height: 1; }
         .piece-name { font-size: clamp(8px, 1.2vw, 11px); line-height: 1.1; margin-top: 1px; white-space: nowrap; }
 
@@ -286,29 +235,13 @@
             font-size: 12px;
             font-weight: 700;
         }
-        @media (max-width: 540px) {
-            .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: rgba(28, 25, 23, 0.9);
-            border: 1px solid #292524;
-            border-radius: 10px;
-            padding: 8px;
-        }
+        @media (max-width: 540px) { .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .legend-item { display: flex; align-items: center; gap: 8px; background: rgba(28, 25, 23, 0.9); border: 1px solid #292524; border-radius: 10px; padding: 8px; }
         .swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; }
 
         .sidebar { display: flex; flex-direction: column; gap: 14px; }
-        .card {
-            background: rgba(28, 25, 23, 0.92);
-            border: 1px solid rgba(180, 83, 9, 0.35);
-            border-radius: 16px;
-            padding: 14px;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-        }
-        .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 900; color: #fbbf24; }
+        .card { background: rgba(28, 25, 23, 0.92); border: 1px solid rgba(180, 83, 9, 0.35); border-radius: 16px; padding: 14px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); }
+        .card h2 { margin: 0 0 10px; font-size: 14px; font-weight: 900; color: #fbbf24; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; font-size: 12px; }
         .field label { font-weight: 700; color: #d6d3d1; }
         input[type="text"], select {
@@ -324,16 +257,7 @@
         }
         input[type="text"]:focus, select:focus { border-color: #f59e0b; }
 
-        .mode-tabs {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 6px;
-            background: #0c0a09;
-            padding: 6px;
-            border-radius: 12px;
-            border: 1px solid #292524;
-            margin-bottom: 10px;
-        }
+        .mode-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; background: #0c0a09; padding: 6px; border-radius: 12px; border: 1px solid #292524; margin-bottom: 10px; }
         .mode-tabs .btn { padding: 7px 4px; font-size: 11px; }
 
         .panel { display: none; flex-direction: column; gap: 8px; font-size: 12px; }
@@ -341,104 +265,86 @@
         .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
         .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 
-        .overrides-box {
+        .lobby-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             background: #0c0a09;
             border: 1px solid #292524;
-            border-radius: 12px;
-            padding: 10px;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: #d6d3d1;
+        }
+        .online-count-chip {
+            background: #064e3b;
+            color: #a7f3d0;
+            border: 1px solid #10b981;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-weight: 800;
+        }
+        .rooms-list {
             display: flex;
             flex-direction: column;
             gap: 6px;
-        }
-        .overrides-box label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #e7e5e4; }
-        .inspector-box {
-            background: #0c0a09;
-            border: 1px solid rgba(168, 85, 247, 0.45);
-            border-radius: 12px;
-            padding: 10px;
-            font-size: 11px;
-            color: #d6d3d1;
-            line-height: 1.5;
-        }
-        .captured-box {
-            min-height: 34px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
+            max-height: 185px;
+            overflow-y: auto;
             background: #0c0a09;
             border: 1px solid #292524;
             border-radius: 10px;
             padding: 8px;
-            font-size: 12px;
-            color: #78716c;
         }
-        .cap-chip {
-            background: #450a0a;
-            color: #fecaca;
-            border: 1px solid #991b1b;
-            border-radius: 6px;
-            padding: 2px 7px;
-            font-size: 11px;
-            font-weight: 700;
-        }
-        .log-list {
-            height: 170px;
-            overflow-y: auto;
+        .room-row {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 12px;
-        }
-        .log-item {
-            background: rgba(41, 37, 36, 0.75);
-            border: 1px solid rgba(87, 83, 78, 0.45);
-            border-radius: 8px;
-            padding: 6px 10px;
-            color: #e7e5e4;
-        }
-
-        .modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.75);
-            display: none;
             align-items: center;
-            justify-content: center;
-            padding: 16px;
-            z-index: 50;
+            justify-content: space-between;
+            gap: 8px;
+            background: #1c1917;
+            border: 1px solid #3f3a36;
+            border-radius: 9px;
+            padding: 8px 10px;
         }
+        .room-title { font-weight: 800; color: #fef3c7; font-size: 12px; }
+        .room-sub { font-size: 10px; color: #a8a29e; }
+        .room-full { color: #fca5a5; border-color: #991b1b; }
+
+        .overrides-box { background: #0c0a09; border: 1px solid #292524; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+        .overrides-box label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; color: #e7e5e4; }
+        .inspector-box { background: #0c0a09; border: 1px solid rgba(168, 85, 247, 0.45); border-radius: 12px; padding: 10px; font-size: 11px; color: #d6d3d1; line-height: 1.5; }
+        .captured-box { min-height: 34px; display: flex; flex-wrap: wrap; gap: 6px; background: #0c0a09; border: 1px solid #292524; border-radius: 10px; padding: 8px; font-size: 12px; color: #78716c; }
+        .cap-chip { background: #450a0a; color: #fecaca; border: 1px solid #991b1b; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; }
+        .log-list { height: 165px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+        .log-item { background: rgba(41, 37, 36, 0.75); border: 1px solid rgba(87, 83, 78, 0.45); border-radius: 8px; padding: 6px 10px; color: #e7e5e4; }
+
+        .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
         .modal.show { display: flex; }
-        .modal-card {
-            background: #1c1917;
-            border: 1px solid #d97706;
-            border-radius: 20px;
-            padding: 22px;
-            max-width: 520px;
-            width: 100%;
-            max-height: 85vh;
-            overflow-y: auto;
-        }
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1c1917;
-            color: #fbbf24;
-            border: 1px solid rgba(245, 158, 11, 0.65);
-            padding: 10px 16px;
-            border-radius: 12px;
-            font-size: 13px;
-            font-weight: 800;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s ease;
-            z-index: 60;
-        }
+        .modal-card { background: #1c1917; border: 1px solid #d97706; border-radius: 20px; padding: 22px; max-width: 520px; width: 100%; max-height: 85vh; overflow-y: auto; }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #0c0a09; padding: 6px; border-radius: 12px; border: 1px solid #292524; margin-bottom: 14px; }
+        .auth-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+        .auth-stat { background: #0c0a09; border: 1px solid #292524; border-radius: 12px; padding: 10px; text-align: center; }
+        .auth-stat strong { display: block; font-size: 16px; color: #fbbf24; }
+        .auth-stat span { font-size: 11px; color: #a8a29e; }
+        .auth-note { background: #0c0a09; border: 1px solid #292524; border-radius: 10px; padding: 8px 10px; font-size: 11px; color: #d6d3d1; margin-bottom: 10px; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1c1917; color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.65); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 60; }
         .toast.show { opacity: 1; }
     </style>
 </head>
 <body>
+<script>
+  window.__app_id = 'qaswara-game';
+  window.__firebase_config = JSON.stringify({
+    apiKey: "AIzaSyAvDmi3pVP4Pq6e6bLA7L4QLLJIBiSWYYQ",
+    authDomain: "qaswara-game.firebaseapp.com",
+    projectId: "qaswara-game",
+    storageBucket: "qaswara-game.firebasestorage.app",
+    messagingSenderId: "548382544472",
+    appId: "1:548382544472:web:a139898d7bb8b44fb1302d",
+    measurementId: "G-H24ZGTB78T"
+  });
+</script>
+
 <div class="app-shell">
     <div id="error-banner" class="error-banner" role="alert">
         <div class="error-banner-inner">
@@ -457,6 +363,8 @@
                 </div>
             </div>
             <div class="header-actions">
+                <span id="header-player-pill" class="player-pill">هويتي: Q-0000</span>
+                <button id="open-account-btn" class="btn btn-account">👤 تسجيل الدخول</button>
                 <button id="install-pwa-btn" class="btn btn-install" style="display:none;">📲 تثبيت اللعبة</button>
                 <button id="toggle-rules-btn" class="btn btn-ghost">📜 القوانين</button>
                 <button id="restart-btn" class="btn btn-amber">🔄 إعادة اللعب</button>
@@ -499,8 +407,8 @@
             <div class="card">
                 <h2>⚙️ إعدادات اللعب</h2>
                 <div class="field">
-                    <label for="p1-name">اسم الفريق الأول (الذهبي):</label>
-                    <input id="p1-name" type="text" maxlength="20" placeholder="الذهبي">
+                    <label for="p1-name">اسمك / الفريق الأول (الذهبي):</label>
+                    <input id="p1-name" type="text" maxlength="20" placeholder="اتركه فارغاً لاستخدام الآي دي التلقائي">
                 </div>
                 <div id="p2-name-field" class="field">
                     <label for="p2-name">اسم الفريق الثاني (الداكن):</label>
@@ -535,14 +443,41 @@
                 </div>
 
                 <div id="panel-online" class="panel">
-                    <button id="create-room-btn" class="btn btn-emerald">إنشاء غرفة جديدة</button>
-                    <div class="row-2">
-                        <input id="join-code-input" type="text" maxlength="10" placeholder="كود الغرفة (QAS-1234)" style="text-align:center;text-transform:uppercase;">
-                        <button id="join-room-btn" class="btn btn-amber">انضمام</button>
+                    <div class="lobby-meta">
+                        <span>المصدر: <strong id="online-backend-label">محلي/تجريبي</strong></span>
+                        <span id="online-count-chip" class="online-count-chip">🟢 1 أونلاين</span>
                     </div>
+
+                    <div class="row-2">
+                        <button id="create-public-room-btn" class="btn btn-emerald">غرفة عامة</button>
+                        <button id="create-private-room-btn" class="btn btn-purple">غرفة خاصة</button>
+                    </div>
+
+                    <div id="private-code-box" class="inspector-box" style="display:none;">
+                        كود الغرفة الخاصة: <strong id="private-code-value" style="color:#fde047;user-select:all;">---</strong>
+                        <button id="copy-private-code-btn" class="btn btn-ghost" style="margin-top:6px;width:100%;">نسخ الكود</button>
+                    </div>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px;">
+                        <strong style="color:#fbbf24;">الغرف العامة المتاحة</strong>
+                        <button id="refresh-rooms-btn" class="btn btn-ghost" style="padding:4px 8px;font-size:11px;">↻ تحديث</button>
+                    </div>
+                    <div id="public-rooms-list" class="rooms-list">
+                        <div class="room-sub" style="text-align:center;padding:8px;">لا توجد غرف عامة حالياً</div>
+                    </div>
+
+                    <div class="row-2">
+                        <input id="join-code-input" type="text" maxlength="12" placeholder="كود غرفة خاصة (PRV-1234)" style="text-align:center;text-transform:uppercase;">
+                        <button id="join-room-btn" class="btn btn-amber">انضمام بكود</button>
+                    </div>
+
                     <div id="room-status-box" class="inspector-box" style="display:none;">
-                        <div>الكود: <strong id="room-code-display">---</strong> • <span id="room-state-display">بانتظار الخصم</span></div>
-                        <button id="leave-room-btn" class="btn btn-red" style="margin-top:6px;width:100%;">مغادرة الغرفة</button>
+                        <div>الغرفة: <strong id="room-code-display">---</strong> (<span id="room-vis-display">عامة</span>)</div>
+                        <div>الحالة: <span id="room-state-display">بانتظار الخصم</span></div>
+                        <div class="row-2" style="margin-top:6px;">
+                            <button id="reenter-room-btn" class="btn btn-emerald">إعادة الدخول</button>
+                            <button id="leave-room-btn" class="btn btn-red">مغادرة / إغلاق</button>
+                        </div>
                     </div>
                 </div>
 
@@ -625,7 +560,7 @@
 <div id="victory-modal" class="modal">
     <div class="modal-card" style="text-align:center;">
         <div style="font-size:44px;margin-bottom:8px;">🏆</div>
-        <h2 id="victory-title" style="margin:0 0 8px;color:#fbbf24;font-size:22px;">انتهت اللعبة!</h2>
+        <h2 id="victory-title" style="margin:0 0 8px;color:#fbbf24;font-size:22px;justify-content:center;">انتهت اللعبة!</h2>
         <p id="victory-desc" style="margin:0 0 16px;color:#d6d3d1;font-size:14px;">تم أسر القائد.</p>
         <button id="play-again-btn" class="btn btn-amber" style="width:100%;padding:12px;">جولة جديدة</button>
     </div>
@@ -639,8 +574,8 @@
         </div>
         <ul style="margin:0;padding-right:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#d6d3d1;line-height:1.6;">
             <li><strong>الطليعة:</strong> تتحرك وتقتل حتى 5 مربعات مستقيمة (4 اتجاهات) دون تخطي القطع.</li>
-            <li><strong>السيف ⟵ السياف:</strong> يبدأ بحركة أمامية (أو خطوتين في أول حركة إن خلتا)، وقتله في الأمام والقطرين الأماميين. بعد الترقية إلى <strong>السياف</strong>: حركة مستقيمة (1 مربع في 4 اتجاهات) وقتل في كل المربعات المحيطة (8 اتجاهات).</li>
-            <li><strong>الرمح ⟵ الفارس:</strong> يبدأ بحركة أمامية (أو خطوتين في أول حركة إن خلتا)، وقتله في الأمام + مربعين أمامه بلا عائق + القطرين الأماميين. بعد الترقية إلى <strong>الفارس</strong>: حركة مستقيمة (1 مربع في 4 اتجاهات) + قتل في 8 اتجاهات + قتل إضافي على مسافة 2 مستقيمة بلا عائق.</li>
+            <li><strong>السيف ⟵ السياف:</strong> حركة أمامية (أو خطوتين في أول حركة إن خلتا)، وقتله في الأمام والقطرين الأماميين. بعد الترقية إلى <strong>السياف</strong>: حركة مستقيمة (1 مربع في 4 اتجاهات) وقتل في كل المربعات المحيطة (8 اتجاهات).</li>
+            <li><strong>الرمح ⟵ الفارس:</strong> حركة أمامية (أو خطوتين في أول حركة إن خلتا)، وقتله في الأمام + مربعين أمامه بلا عائق + القطرين الأماميين. بعد الترقية إلى <strong>الفارس</strong>: حركة مستقيمة (1 مربع في 4 اتجاهات) + قتل في 8 اتجاهات + قتل إضافي على مسافة 2 مستقيمة بلا عائق.</li>
             <li><strong>المدافع:</strong> يتحرك مربعاً مستقيماً (أخضر فاتح) ويراقب 3 مربعات أمامية (أخضر).</li>
         </ul>
     </div>
@@ -652,15 +587,83 @@
             <h2 style="margin:0;color:#fbbf24;">تثبيت لعبة قسورة (PWA)</h2>
             <button id="close-install-btn" class="btn btn-ghost">✕</button>
         </div>
-        <p style="margin:0 0 12px;font-size:13px;color:#d6d3d1;line-height:1.6;">
-            إذا لم يظهر نافذة التثبيت التلقائية في متصفحك أو المعاينة الحالية، يمكنك تثبيت اللعبة يدوياً:
-        </p>
         <ul style="margin:0 0 14px;padding-right:18px;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#e7e5e4;line-height:1.6;">
-            <li><strong>آيفون / آيباد (Safari):</strong> اضغط زر المشاركة <strong>⬆️</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</li>
-            <li><strong>أندرويد (Chrome):</strong> افتح القائمة <strong>⋮</strong> ثم اختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</li>
-            <li><strong>الكمبيوتر (Chrome / Edge):</strong> افتح قائمة المتصفح أو أيقونة التثبيت في شريط العنوان واختر <strong>تثبيت لعبة قسورة</strong>.</li>
+            <li><strong>آيفون / آيباد (Safari):</strong> اضغط زر المشاركة <strong>⬆️</strong> ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>.</li>
+            <li><strong>أندرويد / كمبيوتر:</strong> استخدم قائمة المتصفح أو أيقونة التثبيت لتثبيت لعبة قسورة.</li>
         </ul>
         <button id="confirm-install-guide-btn" class="btn btn-amber" style="width:100%;padding:10px;">فهمت</button>
+    </div>
+</div>
+
+<div id="account-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="account-modal-title">
+    <div class="modal-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292524;padding-bottom:10px;margin-bottom:12px;">
+            <h2 id="account-modal-title" style="margin:0;color:#fbbf24;">حساب قسورة وتسجيل الدخول</h2>
+            <button id="close-account-btn" class="btn btn-ghost">✕</button>
+        </div>
+
+        <div id="auth-backend-note" class="auth-note">وضع الحسابات: محلي مشفر (SHA-256) — يتزامن مع Firebase Auth تلقائياً عند توفره.</div>
+
+        <div id="account-logged-in-view" style="display:none;">
+            <div class="inspector-box" style="margin-bottom:10px;">
+                <div>الاسم المعروض: <strong id="acc-display-name" style="color:#fde68a;">---</strong></div>
+                <div>المعرّف الدائم: <strong id="acc-q-id" style="color:#38bdf8;">Q-0000</strong></div>
+                <div>البريد الإلكتروني: <span id="acc-email">زائر</span></div>
+            </div>
+            <div class="auth-stats">
+                <div class="auth-stat"><strong id="acc-stat-games">0</strong><span>المباريات</span></div>
+                <div class="auth-stat"><strong id="acc-stat-wins">0</strong><span>الانتصارات</span></div>
+                <div class="auth-stat"><strong id="acc-stat-losses">0</strong><span>الهزائم</span></div>
+            </div>
+            <div class="field">
+                <label for="acc-edit-name">تعديل الاسم المعروض:</label>
+                <div class="row-2">
+                    <input id="acc-edit-name" type="text" maxlength="20" placeholder="اسم اللاعب">
+                    <button id="acc-save-name-btn" class="btn btn-emerald">حفظ الاسم</button>
+                </div>
+            </div>
+            <div class="row-2" style="margin-top:10px;">
+                <button id="acc-switch-btn" class="btn btn-ghost">تبديل الحساب</button>
+                <button id="acc-logout-btn" class="btn btn-red">تسجيل الخروج</button>
+            </div>
+        </div>
+
+        <div id="account-auth-forms">
+            <div class="auth-tabs">
+                <button id="auth-tab-login" class="btn btn-active-tab">تسجيل الدخول</button>
+                <button id="auth-tab-register" class="btn btn-ghost">إنشاء حساب</button>
+            </div>
+
+            <div id="auth-form-login">
+                <div class="field">
+                    <label for="login-email">البريد الإلكتروني:</label>
+                    <input id="login-email" type="text" autocomplete="email" placeholder="name@example.com">
+                </div>
+                <div class="field">
+                    <label for="login-password">كلمة المرور:</label>
+                    <input id="login-password" type="password" autocomplete="current-password" style="width:100%;background:#0c0a09;color:#f5f5f4;border:1px solid #44403c;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;outline:none;">
+                </div>
+                <button id="login-submit-btn" class="btn btn-amber" style="width:100%;padding:10px;margin-top:4px;">دخول</button>
+            </div>
+
+            <div id="auth-form-register" style="display:none;">
+                <div class="field">
+                    <label for="reg-name">الاسم المعروض:</label>
+                    <input id="reg-name" type="text" maxlength="20" placeholder="مثال: فارس قسورة">
+                </div>
+                <div class="field">
+                    <label for="reg-email">البريد الإلكتروني:</label>
+                    <input id="reg-email" type="text" autocomplete="email" placeholder="name@example.com">
+                </div>
+                <div class="field">
+                    <label for="reg-password">كلمة المرور (6 أحرف على الأقل):</label>
+                    <input id="reg-password" type="password" autocomplete="new-password" style="width:100%;background:#0c0a09;color:#f5f5f4;border:1px solid #44403c;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;outline:none;">
+                </div>
+                <button id="register-submit-btn" class="btn btn-emerald" style="width:100%;padding:10px;margin-top:4px;">إنشاء حساب وحفظ Q-XXXX</button>
+            </div>
+
+            <button id="guest-continue-btn" class="btn btn-ghost" style="width:100%;padding:10px;margin-top:10px;">المتابعة كزائر (هوية Q-XXXX الدائمة)</button>
+        </div>
     </div>
 </div>
 
@@ -668,7 +671,23 @@
 (function () {
     'use strict';
 
-    // ==================== إعدادات PWA (Manifest + Service Worker + Install) ====================
+    let toastTimer = null;
+    function showError(msg) {
+        const banner = document.getElementById('error-banner');
+        const text = document.getElementById('error-banner-text');
+        if (text) text.textContent = msg || 'حدث خطأ غير متوقع.';
+        if (banner) banner.classList.add('show');
+    }
+
+    function toast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
     let deferredInstallPrompt = null;
     let manifestBlobUrl = null;
     let swBlobUrl = null;
@@ -679,12 +698,10 @@
         canvas.height = size;
         const ctx = canvas.getContext('2d');
         if (!ctx) return '';
-
         const grad = ctx.createLinearGradient(0, 0, size, size);
         grad.addColorStop(0, '#fde68a');
         grad.addColorStop(0.55, '#d97706');
         grad.addColorStop(1, '#451a03');
-
         const radius = Math.round(size * 0.22);
         ctx.beginPath();
         ctx.moveTo(radius, 0);
@@ -695,17 +712,11 @@
         ctx.closePath();
         ctx.fillStyle = grad;
         ctx.fill();
-
-        ctx.lineWidth = Math.max(2, Math.round(size * 0.04));
-        ctx.strokeStyle = '#fef3c7';
-        ctx.stroke();
-
         ctx.fillStyle = '#1c1917';
         ctx.font = `900 ${Math.round(size * 0.54)}px system-ui, -apple-system, Tahoma, Arial, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('ق', size / 2, size * 0.54);
-
         return canvas.toDataURL('image/png');
     }
 
@@ -715,18 +726,13 @@
             const icon512 = createAppIconDataUri(512);
             const appleLink = document.getElementById('apple-touch-icon-link');
             if (appleLink && icon192) appleLink.href = icon192;
-
-            const startUrl = window.location.href;
             const manifest = {
                 name: 'لعبة قسورة - Qaswara',
                 short_name: 'قسورة',
-                description: 'لعبة الطاولة قسورة (10×10) قابلة للتثبيت واللعب محلياً أو ضد البوت أو أونلاين مع وضع الاختبار.',
                 dir: 'rtl',
                 lang: 'ar',
                 display: 'standalone',
-                orientation: 'portrait-primary',
-                start_url: startUrl,
-                scope: './',
+                start_url: window.location.href,
                 theme_color: '#d97706',
                 background_color: '#0d0a08',
                 icons: [
@@ -734,61 +740,30 @@
                     { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                 ]
             };
-
             if (manifestBlobUrl) URL.revokeObjectURL(manifestBlobUrl);
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-            manifestBlobUrl = URL.createObjectURL(blob);
-
-            const link = document.getElementById('pwa-manifest-link');
-            if (link) link.href = manifestBlobUrl;
-        } catch (err) {
-            // Safe fallback if Blob manifest is restricted
-        }
+            manifestBlobUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+            document.getElementById('pwa-manifest-link').href = manifestBlobUrl;
+        } catch (e) {}
     }
 
     async function initServiceWorkerSafe() {
         if (!('serviceWorker' in navigator)) return;
-        const isLocalOrSecure = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        if (!isLocalOrSecure || location.protocol === 'file:') return;
-
+        const ok = window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        if (!ok || location.protocol === 'file:') return;
         try {
             const swCode = `
-                const CACHE_NAME = 'qaswara-pwa-v1';
-                self.addEventListener('install', (event) => {
-                    event.waitUntil(
-                        caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]).catch(() => {}))
-                    );
-                    self.skipWaiting();
-                });
-                self.addEventListener('activate', (event) => {
-                    event.waitUntil(
-                        caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-                    );
-                    self.clients.claim();
-                });
-                self.addEventListener('fetch', (event) => {
-                    if (event.request.method !== 'GET') return;
-                    event.respondWith(
-                        caches.match(event.request).then((cached) => {
-                            const networkFetch = fetch(event.request).then((response) => {
-                                if (response && response.status === 200 && response.type === 'basic') {
-                                    const copy = response.clone();
-                                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-                                }
-                                return response;
-                            }).catch(() => cached);
-                            return cached || networkFetch;
-                        })
-                    );
+                const CACHE_NAME = 'qaswara-pwa-v3';
+                self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll([self.registration.scope]).catch(() => {}))); self.skipWaiting(); });
+                self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))); self.clients.claim(); });
+                self.addEventListener('fetch', (e) => {
+                    if (e.request.method !== 'GET') return;
+                    e.respondWith(caches.match(e.request).then((cached) => fetch(e.request).then((res) => { if (res && res.status === 200 && res.type === 'basic') caches.open(CACHE_NAME).then((c) => c.put(e.request, res.clone())).catch(() => {}); return res; }).catch(() => cached)));
                 });
             `;
             if (swBlobUrl) URL.revokeObjectURL(swBlobUrl);
-            const swBlob = new Blob([swCode], { type: 'application/javascript' });
-            swBlobUrl = URL.createObjectURL(swBlob);
+            swBlobUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
             await navigator.serviceWorker.register(swBlobUrl, { scope: './' });
-        } catch (err) {
-            // Safe fallback when cross-origin Blob SW is blocked by browser/preview policy
-        }
+        } catch (e) {}
     }
 
     function isStandaloneMode() {
@@ -796,20 +771,15 @@
     }
 
     function updateNetworkAndPwaBadges() {
-        const offlineBadge = document.getElementById('offline-badge');
-        const standaloneBadge = document.getElementById('standalone-badge');
-        const installBtn = document.getElementById('install-pwa-btn');
-
         const standalone = isStandaloneMode();
-        if (standaloneBadge) standaloneBadge.classList.toggle('show', standalone);
-        if (offlineBadge) offlineBadge.classList.toggle('show', !navigator.onLine);
-        if (installBtn) {
-            if (standalone) {
-                installBtn.style.display = 'none';
-            } else {
-                installBtn.style.display = 'inline-flex';
-                installBtn.textContent = deferredInstallPrompt ? '📲 تثبيت اللعبة' : '📲 طريقة التثبيت';
-            }
+        document.getElementById('standalone-badge').classList.toggle('show', standalone);
+        document.getElementById('offline-badge').classList.toggle('show', !navigator.onLine);
+        const btn = document.getElementById('install-pwa-btn');
+        if (standalone) {
+            btn.style.display = 'none';
+        } else {
+            btn.style.display = 'inline-flex';
+            btn.textContent = deferredInstallPrompt ? '📲 تثبيت اللعبة' : '📲 طريقة التثبيت';
         }
     }
 
@@ -819,56 +789,29 @@
             deferredInstallPrompt = e;
             updateNetworkAndPwaBadges();
         });
-
         window.addEventListener('appinstalled', () => {
             deferredInstallPrompt = null;
             updateNetworkAndPwaBadges();
-            toast('تم تثبيت لعبة قسورة بنجاح!');
+            toast('تم تثبيت لعبة قسورة!');
         });
-
-        window.addEventListener('online', () => {
-            updateNetworkAndPwaBadges();
-            toast('عاد الاتصال بالإنترنت');
+        window.addEventListener('online', () => { updateNetworkAndPwaBadges(); toast('عاد الاتصال'); });
+        window.addEventListener('offline', () => { updateNetworkAndPwaBadges(); toast('وضع الأوفلاين'); });
+        document.getElementById('install-pwa-btn').addEventListener('click', async () => {
+            if (deferredInstallPrompt) {
+                try {
+                    deferredInstallPrompt.prompt();
+                    await deferredInstallPrompt.userChoice;
+                    deferredInstallPrompt = null;
+                    updateNetworkAndPwaBadges();
+                    return;
+                } catch (e) {}
+            }
+            document.getElementById('install-modal').classList.add('show');
         });
-
-        window.addEventListener('offline', () => {
-            updateNetworkAndPwaBadges();
-            toast('أنت الآن في وضع الأوفلاين');
-        });
-
-        const installBtn = document.getElementById('install-pwa-btn');
-        const installModal = document.getElementById('install-modal');
-        const closeInstallBtn = document.getElementById('close-install-btn');
-        const confirmInstallBtn = document.getElementById('confirm-install-guide-btn');
-
-        if (installBtn) {
-            installBtn.addEventListener('click', async () => {
-                if (deferredInstallPrompt) {
-                    try {
-                        deferredInstallPrompt.prompt();
-                        const choice = await deferredInstallPrompt.userChoice;
-                        deferredInstallPrompt = null;
-                        updateNetworkAndPwaBadges();
-                        if (choice && choice.outcome === 'accepted') {
-                            toast('جاري تثبيت قسورة...');
-                        }
-                    } catch (err) {
-                        if (installModal) installModal.classList.add('show');
-                    }
-                } else if (installModal) {
-                    installModal.classList.add('show');
-                }
-            });
-        }
-        if (closeInstallBtn && installModal) {
-            closeInstallBtn.addEventListener('click', () => installModal.classList.remove('show'));
-        }
-        if (confirmInstallBtn && installModal) {
-            confirmInstallBtn.addEventListener('click', () => installModal.classList.remove('show'));
-        }
+        document.getElementById('close-install-btn').addEventListener('click', () => document.getElementById('install-modal').classList.remove('show'));
+        document.getElementById('confirm-install-guide-btn').addEventListener('click', () => document.getElementById('install-modal').classList.remove('show'));
     }
 
-    // ==================== ثوابت وتعريفات القطع ====================
     const COLS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و', 'ز', 'ح', 'ط', 'ي'];
     const PIECE_META = {
         leader:      { label: 'القائد',   icon: '👑', value: 10000 },
@@ -882,78 +825,522 @@
         swordsman:   { label: 'السياف',   icon: '🗡️', value: 65 },
         knight:      { label: 'الفارس',   icon: '♞',  value: 90 }
     };
+    const BACK_RANK = ['vanguard', 'infiltrator', 'archer', 'defender', 'warrior', 'leader', 'defender', 'archer', 'infiltrator', 'vanguard'];
+    const FRONT_RANK = ['sword', 'sword', 'spear', 'sword', 'sword', 'sword', 'sword', 'spear', 'sword', 'sword'];
 
-    // الصف الخلفي (الأعمدة 0..9): الطليعة، المتسلل، القوس، المدافع، المحارب، القائد، المدافع، القوس، المتسلل، الطليعة
-    const BACK_RANK = [
-        'vanguard', 'infiltrator', 'archer', 'defender', 'warrior',
-        'leader', 'defender', 'archer', 'infiltrator', 'vanguard'
-    ];
-    // الصف الأمامي (الأعمدة 0..9): سيف، سيف، رمح، سيف، سيف، سيف، سيف، رمح، سيف، سيف
-    const FRONT_RANK = [
-        'sword', 'sword', 'spear', 'sword', 'sword',
-        'sword', 'sword', 'spear', 'sword', 'sword'
-    ];
+    function getOrCreatePlayerId() {
+        try {
+            let id = localStorage.getItem('qaswara_player_id');
+            if (!id) {
+                id = 'Q-' + Math.floor(1000 + Math.random() * 9000);
+                localStorage.setItem('qaswara_player_id', id);
+            }
+            return id;
+        } catch (e) {
+            return 'Q-' + Math.floor(1000 + Math.random() * 9000);
+        }
+    }
 
-    // ==================== حالة اللعبة ====================
+    const playerId = getOrCreatePlayerId();
+
+    const LOCAL_ACCOUNTS_KEY = 'qaswara_accounts_v1';
+    const ACTIVE_ACCOUNT_KEY = 'qaswara_active_account_v1';
+    let firebaseAuthApi = null;
+    let authForceFormsView = false;
+
+    const accountState = { user: null, isGuest: true };
+
+    function createDefaultStats() { return { games: 0, wins: 0, losses: 0 }; }
+    function normalizeEmail(email) { return (email || '').trim().toLowerCase(); }
+
+    function randomSaltHex() {
+        try {
+            const bytes = new Uint8Array(16);
+            crypto.getRandomValues(bytes);
+            return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {
+            return String(Math.random()).slice(2) + String(Date.now());
+        }
+    }
+
+    async function hashPasswordWithSalt(password, salt) {
+        const input = `${salt}:${password}`;
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+            return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h = 2166136261;
+        for (let i = 0; i < input.length; i++) {
+            h ^= input.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16);
+    }
+
+    function readLocalAccounts() { return readLocalJson(LOCAL_ACCOUNTS_KEY, {}); }
+    function writeLocalAccounts(map) { writeLocalJson(LOCAL_ACCOUNTS_KEY, map); }
+
+    function loadGuestAccountState() {
+        const savedName = (readLocalJson('qaswara_guest_profile_v1', {}) || {}).displayName || '';
+        const savedStats = (readLocalJson('qaswara_guest_stats_v1', null)) || createDefaultStats();
+        accountState.isGuest = true;
+        accountState.user = {
+            uid: 'guest:' + playerId,
+            email: '',
+            displayName: savedName || playerId,
+            qId: playerId,
+            stats: {
+                games: Number(savedStats.games) || 0,
+                wins: Number(savedStats.wins) || 0,
+                losses: Number(savedStats.losses) || 0
+            },
+            provider: 'guest'
+        };
+    }
+
+    function persistActiveAccountSession(user) {
+        if (!user || user.provider === 'guest') {
+            try { localStorage.removeItem(ACTIVE_ACCOUNT_KEY); } catch (e) {}
+            return;
+        }
+        writeLocalJson(ACTIVE_ACCOUNT_KEY, {
+            email: normalizeEmail(user.email),
+            uid: user.uid,
+            qId: user.qId
+        });
+    }
+
+    function syncAccountIntoGameIdentity() {
+        const p1Input = document.getElementById('p1-name');
+        if (!p1Input) return;
+        if (!accountState.isGuest && accountState.user) {
+            p1Input.value = accountState.user.displayName || accountState.user.qId;
+        }
+        updateIdentityUi();
+        renderAccountModalUi();
+    }
+
+    async function initFirebaseAuthSafe() {
+        if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) return null;
+        try {
+            const cfg = JSON.parse(window.__firebase_config);
+            const [{ initializeApp, getApps }, authMod, fsMod] = await Promise.all([
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+                import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+            ]);
+            const app = getApps().length ? getApps()[0] : initializeApp(cfg);
+            const auth = authMod.getAuth(app);
+            const db = fsMod.getFirestore(app);
+            const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'qaswara-game';
+            firebaseAuthApi = {
+                auth, db, appId,
+                signInWithEmailAndPassword: authMod.signInWithEmailAndPassword,
+                createUserWithEmailAndPassword: authMod.createUserWithEmailAndPassword,
+                signOut: authMod.signOut,
+                updateProfile: authMod.updateProfile,
+                doc: fsMod.doc, getDoc: fsMod.getDoc, setDoc: fsMod.setDoc, updateDoc: fsMod.updateDoc
+            };
+            const note = document.getElementById('auth-backend-note');
+            if (note) note.textContent = 'وضع الحسابات: Firebase Auth + مزامنة ملف اللاعب.';
+            return firebaseAuthApi;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function loadProfileFromFirestoreOrLocal(uid, email, fallbackName) {
+        const accounts = readLocalAccounts();
+        const key = normalizeEmail(email) || uid;
+        const localRec = accounts[key];
+        let profile = {
+            uid,
+            email: email || '',
+            displayName: fallbackName || (localRec && localRec.displayName) || playerId,
+            qId: (localRec && localRec.qId) || playerId,
+            stats: (localRec && localRec.stats) ? { ...createDefaultStats(), ...localRec.stats } : createDefaultStats(),
+            provider: 'firebase'
+        };
+
+        if (firebaseAuthApi) {
+            try {
+                const ref = firebaseAuthApi.doc(firebaseAuthApi.db, 'artifacts', firebaseAuthApi.appId, 'users', uid, 'profile', 'main');
+                const snap = await firebaseAuthApi.getDoc(ref);
+                if (snap.exists()) {
+                    const d = snap.data();
+                    profile = {
+                        uid,
+                        email: d.email || email || '',
+                        displayName: d.displayName || profile.displayName,
+                        qId: d.qId || profile.qId,
+                        stats: { ...createDefaultStats(), ...(d.stats || {}) },
+                        provider: 'firebase'
+                    };
+                } else {
+                    await firebaseAuthApi.setDoc(ref, {
+                        email: profile.email,
+                        displayName: profile.displayName,
+                        qId: profile.qId,
+                        stats: profile.stats,
+                        updatedAt: Date.now()
+                    }, { merge: true });
+                }
+            } catch (e) {}
+        }
+
+        accounts[key] = {
+            ...(localRec || {}),
+            uid,
+            email: profile.email,
+            displayName: profile.displayName,
+            qId: profile.qId,
+            stats: profile.stats,
+            updatedAt: Date.now()
+        };
+        writeLocalAccounts(accounts);
+        return profile;
+    }
+
+    async function restoreAccountSessionOnLoad() {
+        loadGuestAccountState();
+        const active = readLocalJson(ACTIVE_ACCOUNT_KEY, null);
+        if (active && active.email) {
+            const accounts = readLocalAccounts();
+            const rec = accounts[normalizeEmail(active.email)];
+            if (rec) {
+                accountState.isGuest = false;
+                accountState.user = {
+                    uid: rec.uid || ('local:' + rec.email),
+                    email: rec.email,
+                    displayName: rec.displayName || rec.qId || playerId,
+                    qId: rec.qId || playerId,
+                    stats: { ...createDefaultStats(), ...(rec.stats || {}) },
+                    provider: 'local'
+                };
+            }
+        }
+        syncAccountIntoGameIdentity();
+    }
+
+    async function handleRegisterAccount() {
+        const name = (document.getElementById('reg-name')?.value || '').trim();
+        const email = normalizeEmail(document.getElementById('reg-email')?.value || '');
+        const password = document.getElementById('reg-password')?.value || '';
+
+        if (!email || !email.includes('@')) return toast('أدخل بريداً إلكترونياً صحيحاً');
+        if (password.length < 6) return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل');
+
+        const displayName = name || playerId;
+        const accounts = readLocalAccounts();
+
+        if (firebaseAuthApi) {
+            try {
+                const cred = await firebaseAuthApi.createUserWithEmailAndPassword(firebaseAuthApi.auth, email, password);
+                if (firebaseAuthApi.updateProfile) {
+                    try { await firebaseAuthApi.updateProfile(cred.user, { displayName }); } catch (e) {}
+                }
+                const profile = await loadProfileFromFirestoreOrLocal(cred.user.uid, email, displayName);
+                accountState.isGuest = false;
+                accountState.user = profile;
+                persistActiveAccountSession(profile);
+                authForceFormsView = false;
+                syncAccountIntoGameIdentity();
+                closeAccountModal();
+                toast(`تم إنشاء الحساب: ${profile.displayName}`);
+                return;
+            } catch (err) {
+                if (err && err.code === 'auth/email-already-in-use') {
+                    return toast('هذا البريد مسجل مسبقاً');
+                }
+            }
+        }
+
+        if (accounts[email]) return toast('هذا البريد مسجل مسبقاً محلياً');
+        const salt = randomSaltHex();
+        const hash = await hashPasswordWithSalt(password, salt);
+        const rec = {
+            uid: 'local:' + email,
+            email,
+            displayName,
+            qId: playerId,
+            salt,
+            hash,
+            stats: createDefaultStats(),
+            updatedAt: Date.now()
+        };
+        accounts[email] = rec;
+        writeLocalAccounts(accounts);
+
+        accountState.isGuest = false;
+        accountState.user = { ...rec, provider: 'local' };
+        persistActiveAccountSession(accountState.user);
+        authForceFormsView = false;
+        syncAccountIntoGameIdentity();
+        closeAccountModal();
+        toast(`تم إنشاء الحساب: ${displayName}`);
+    }
+
+    async function handleLoginAccount() {
+        const email = normalizeEmail(document.getElementById('login-email')?.value || '');
+        const password = document.getElementById('login-password')?.value || '';
+        if (!email || !password) return toast('أدخل البريد الإلكتروني وكلمة المرور');
+
+        if (firebaseAuthApi) {
+            try {
+                const cred = await firebaseAuthApi.signInWithEmailAndPassword(firebaseAuthApi.auth, email, password);
+                const profile = await loadProfileFromFirestoreOrLocal(cred.user.uid, email, cred.user.displayName || '');
+                accountState.isGuest = false;
+                accountState.user = profile;
+                persistActiveAccountSession(profile);
+                authForceFormsView = false;
+                syncAccountIntoGameIdentity();
+                closeAccountModal();
+                toast(`مرحباً بعودتك، ${profile.displayName}`);
+                return;
+            } catch (err) {}
+        }
+
+        const accounts = readLocalAccounts();
+        const rec = accounts[email];
+        if (!rec || !rec.hash) return toast('بيانات الدخول غير صحيحة');
+        const hash = await hashPasswordWithSalt(password, rec.salt || '');
+        if (hash !== rec.hash) return toast('كلمة المرور غير صحيحة');
+
+        accountState.isGuest = false;
+        accountState.user = { ...rec, provider: 'local' };
+        persistActiveAccountSession(accountState.user);
+        authForceFormsView = false;
+        syncAccountIntoGameIdentity();
+        closeAccountModal();
+        toast(`مرحباً بعودتك، ${rec.displayName || rec.qId}`);
+    }
+
+    async function handleSaveDisplayName() {
+        const nextName = (document.getElementById('acc-edit-name')?.value || '').trim();
+        if (!accountState.user) return;
+        const cleanName = nextName || accountState.user.qId || playerId;
+        accountState.user.displayName = cleanName;
+
+        if (accountState.isGuest) {
+            writeLocalJson('qaswara_guest_profile_v1', { displayName: cleanName });
+        } else {
+            const accounts = readLocalAccounts();
+            const key = normalizeEmail(accountState.user.email) || accountState.user.uid;
+            if (accounts[key]) {
+                accounts[key].displayName = cleanName;
+                accounts[key].updatedAt = Date.now();
+                writeLocalAccounts(accounts);
+            }
+            if (firebaseAuthApi && firebaseAuthApi.auth.currentUser) {
+                try {
+                    const uid = firebaseAuthApi.auth.currentUser.uid;
+                    await firebaseAuthApi.updateDoc(
+                        firebaseAuthApi.doc(firebaseAuthApi.db, 'artifacts', firebaseAuthApi.appId, 'users', uid, 'profile', 'main'),
+                        { displayName: cleanName, updatedAt: Date.now() }
+                    );
+                } catch (e) {}
+            }
+        }
+        syncAccountIntoGameIdentity();
+        sendHeartbeat();
+        toast('تم تحديث الاسم المعروض');
+    }
+
+    async function handleSignOutAccount() {
+        if (firebaseAuthApi && firebaseAuthApi.auth.currentUser) {
+            try { await firebaseAuthApi.signOut(firebaseAuthApi.auth); } catch (e) {}
+        }
+        persistActiveAccountSession(null);
+        authForceFormsView = false;
+        loadGuestAccountState();
+        const p1Input = document.getElementById('p1-name');
+        if (p1Input) p1Input.value = '';
+        syncAccountIntoGameIdentity();
+        sendHeartbeat();
+        toast('تم تسجيل الخروج؛ عدت إلى هوية الزائر Q-XXXX');
+    }
+
+    async function recordMatchOutcome(winnerTeam) {
+        if (state.mode === 'test') return;
+        let isWin = false;
+        let isLoss = false;
+        if (state.mode === 'pve') {
+            isWin = winnerTeam === state.humanTeam;
+            isLoss = !isWin;
+        } else if (state.mode === 'online' && state.roomCode) {
+            isWin = winnerTeam === state.onlineRole;
+            isLoss = !isWin;
+        } else {
+            isWin = winnerTeam === 0;
+            isLoss = winnerTeam === 1;
+        }
+
+        if (!accountState.user) loadGuestAccountState();
+        const stats = accountState.user.stats || createDefaultStats();
+        stats.games = (Number(stats.games) || 0) + 1;
+        if (isWin) stats.wins = (Number(stats.wins) || 0) + 1;
+        if (isLoss) stats.losses = (Number(stats.losses) || 0) + 1;
+        accountState.user.stats = stats;
+
+        if (accountState.isGuest) {
+            writeLocalJson('qaswara_guest_stats_v1', stats);
+        } else {
+            const accounts = readLocalAccounts();
+            const key = normalizeEmail(accountState.user.email) || accountState.user.uid;
+            if (accounts[key]) {
+                accounts[key].stats = { ...stats };
+                accounts[key].updatedAt = Date.now();
+                writeLocalAccounts(accounts);
+            }
+            if (firebaseAuthApi && firebaseAuthApi.auth.currentUser) {
+                try {
+                    const uid = firebaseAuthApi.auth.currentUser.uid;
+                    await firebaseAuthApi.updateDoc(
+                        firebaseAuthApi.doc(firebaseAuthApi.db, 'artifacts', firebaseAuthApi.appId, 'users', uid, 'profile', 'main'),
+                        { stats, updatedAt: Date.now() }
+                    );
+                } catch (e) {}
+            }
+        }
+        renderAccountModalUi();
+    }
+
+    function renderAccountModalUi() {
+        const btn = document.getElementById('open-account-btn');
+        const loggedView = document.getElementById('account-logged-in-view');
+        const formsView = document.getElementById('account-auth-forms');
+        if (!btn || !loggedView || !formsView) return;
+
+        const user = accountState.user;
+        const showProfile = Boolean(user) && !authForceFormsView;
+
+        btn.textContent = (!accountState.isGuest && user)
+            ? `👤 ${user.displayName || user.qId}`
+            : `👤 ${playerId}`;
+
+        loggedView.style.display = showProfile ? 'block' : 'none';
+        formsView.style.display = showProfile ? 'none' : 'block';
+
+        if (user) {
+            document.getElementById('acc-display-name').textContent = user.displayName || user.qId;
+            document.getElementById('acc-q-id').textContent = user.qId || playerId;
+            document.getElementById('acc-email').textContent = accountState.isGuest ? 'حساب زائر محلي' : (user.email || '---');
+            document.getElementById('acc-stat-games').textContent = String(user.stats?.games || 0);
+            document.getElementById('acc-stat-wins').textContent = String(user.stats?.wins || 0);
+            document.getElementById('acc-stat-losses').textContent = String(user.stats?.losses || 0);
+            const editInput = document.getElementById('acc-edit-name');
+            if (editInput && document.activeElement !== editInput) {
+                editInput.value = user.displayName || '';
+            }
+        }
+    }
+
+    function openAccountModal() {
+        authForceFormsView = false;
+        renderAccountModalUi();
+        document.getElementById('account-modal').classList.add('show');
+    }
+
+    function closeAccountModal() {
+        authForceFormsView = false;
+        document.getElementById('account-modal').classList.remove('show');
+    }
+
+    function setAuthTab(tab) {
+        const isLogin = tab === 'login';
+        document.getElementById('auth-tab-login').className = 'btn ' + (isLogin ? 'btn-active-tab' : 'btn-ghost');
+        document.getElementById('auth-tab-register').className = 'btn ' + (!isLogin ? 'btn-active-tab' : 'btn-ghost');
+        document.getElementById('auth-form-login').style.display = isLogin ? 'block' : 'none';
+        document.getElementById('auth-form-register').style.display = isLogin ? 'none' : 'block';
+    }
+
     const state = {
-        board: [],
-        turn: 0,
-        selected: null,
-        actions: [],
-        lastMove: null,
-        inspected: null,
-        captured: [[], []],
-        logs: [],
-        gameOver: false,
-        mode: 'pvp',
-        botDiff: 'medium',
-        humanTeam: 0,
-        botThinking: false,
-        testTool: 'play',
+        board: [], turn: 0, selected: null, actions: [], lastMove: null, inspected: null,
+        captured: [[], []], logs: [], gameOver: false, mode: 'pvp', botDiff: 'medium',
+        humanTeam: 0, botThinking: false, testTool: 'play',
         overrides: { freeMove: false, freeCapture: false, instantCapture: false },
-        roomCode: null,
-        onlineRole: 0,
-        onlineConnected: false
+        roomCode: null, roomVisibility: 'public', onlineRole: 0, onlineConnected: false,
+        usingLocalLobby: true, publicRooms: [], onlineCount: 1
     };
 
     let botTimer = null;
-    let toastTimer = null;
     let firestoreApi = null;
     let roomUnsub = null;
+    let roomsUnsub = null;
+    let presenceUnsub = null;
+    let heartbeatTimer = null;
 
-    // ==================== أدوات مساعدة آمنة ====================
-    function showError(msg) {
-        const banner = document.getElementById('error-banner');
-        const txt = document.getElementById('error-banner-text');
-        if (txt) txt.textContent = msg;
-        if (banner) banner.classList.add('show');
+    const LOCAL_ROOMS_KEY = 'qaswara_local_rooms_v1';
+    const LOCAL_PRESENCE_KEY = 'qaswara_local_presence_v1';
+    const ACTIVE_SESSION_KEY = 'qaswara_active_session_v1';
+    const ROOM_TTL_MS = 3600000;
+    const lobbyChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('qaswara_lobby_v1') : null;
+
+    function readLocalJson(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key) || 'null') || fallback; } catch (e) { return fallback; }
     }
-    function toast(msg) {
-        const el = document.getElementById('toast');
-        if (!el) return;
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    function writeLocalJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
+
+    function readActiveSession() {
+        const s = readLocalJson(ACTIVE_SESSION_KEY, null);
+        if (!s || !s.roomCode || s.playerId !== playerId) return null;
+        return s;
+    }
+    function writeActiveSession(session) {
+        if (!session) {
+            try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (e) {}
+            return;
+        }
+        writeLocalJson(ACTIVE_SESSION_KEY, {
+            roomCode: session.roomCode,
+            visibility: session.visibility || 'public',
+            role: session.role === 1 ? 1 : 0,
+            playerId,
+            updatedAt: Date.now()
+        });
+    }
+    function hasOtherActiveRoom(targetCode) {
+        const session = readActiveSession();
+        if (session && session.roomCode && session.roomCode !== targetCode) return session;
+        if (state.roomCode && state.roomCode !== targetCode) {
+            return { roomCode: state.roomCode, visibility: state.roomVisibility, role: state.onlineRole };
+        }
+        return null;
+    }
+    function isRoomStale(room) {
+        return !room || (Date.now() - (room.updatedAt || 0) > ROOM_TTL_MS);
+    }
+
     function inBounds(r, c) { return r >= 0 && r < 10 && c >= 0 && c < 10; }
     function coordLabel(r, c) { return COLS[c] + (10 - r); }
-    function teamName(t) {
-        const p1 = (document.getElementById('p1-name')?.value || '').trim() || 'الذهبي';
-        const p2 = (document.getElementById('p2-name')?.value || '').trim() || 'الداكن';
-        if (state.mode === 'pve') return t === state.humanTeam ? p1 : 'البوت';
-        return t === 0 ? p1 : p2;
+
+    function myDisplayName() {
+        const custom = (document.getElementById('p1-name')?.value || '').trim();
+        return custom || playerId;
     }
+
+    function teamName(t) {
+        const p2 = (document.getElementById('p2-name')?.value || '').trim() || 'الداكن';
+        if (state.mode === 'pve') return t === state.humanTeam ? myDisplayName() : 'البوت';
+        if (state.mode === 'online') return t === state.onlineRole ? myDisplayName() : (t === 0 ? 'المضيف' : 'الضيف');
+        return t === 0 ? myDisplayName() : p2;
+    }
+
+    function updateIdentityUi() {
+        const name = myDisplayName();
+        document.getElementById('header-player-pill').textContent = `هويتي: ${name}${name !== playerId ? ' (' + playerId + ')' : ''}`;
+        document.getElementById('turn-text').textContent = state.gameOver ? 'انتهت اللعبة' : `دور ${teamName(state.turn)}`;
+    }
+
     function pushLog(msg) {
         state.logs.unshift(msg);
         if (state.logs.length > 60) state.logs.pop();
         renderLogs();
     }
 
-    // ==================== إنشاء الرقعة ====================
-    function emptyBoard() {
-        return Array.from({ length: 10 }, () => Array(10).fill(null));
-    }
+    function emptyBoard() { return Array.from({ length: 10 }, () => Array(10).fill(null)); }
     function startingBoard() {
         const b = emptyBoard();
         for (let c = 0; c < 10; c++) {
@@ -965,7 +1352,6 @@
         return b;
     }
 
-    // ==================== قواعد الحركة والقتل ====================
     function getDefenseZones(team) {
         const set = new Set();
         const dir = team === 0 ? -1 : 1;
@@ -1010,8 +1396,7 @@
         function slide(dirs, maxSteps) {
             for (const [dr, dc] of dirs) {
                 for (let step = 1; step <= maxSteps; step++) {
-                    const nr = r + dr * step;
-                    const nc = c + dc * step;
+                    const nr = r + dr * step, nc = c + dc * step;
                     if (!inBounds(nr, nc)) break;
                     const t = state.board[nr][nc];
                     if (!t) {
@@ -1026,21 +1411,12 @@
         }
 
         switch (p.type) {
-            case 'leader':
-                slide(all8, 1);
-                break;
-            case 'warrior':
-                slide(all8, 5);
-                break;
-            case 'vanguard':
-                slide(ortho, 5);
-                break;
-            case 'archer':
-                slide(diag, 5);
-                break;
+            case 'leader': slide(all8, 1); break;
+            case 'warrior': slide(all8, 5); break;
+            case 'vanguard': slide(ortho, 5); break;
+            case 'archer': slide(diag, 5); break;
             case 'infiltrator': {
-                const jumps = [[-2, -1], [-2, 1], [2, -1], [2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2]];
-                for (const [dr, dc] of jumps) {
+                for (const [dr, dc] of [[-2, -1], [-2, 1], [2, -1], [2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2]]) {
                     const nr = r + dr, nc = c + dc;
                     if (!inBounds(nr, nc)) continue;
                     const t = state.board[nr][nc];
@@ -1052,14 +1428,10 @@
             case 'defender': {
                 for (const [dr, dc] of ortho) {
                     const nr = r + dr, nc = c + dc;
-                    if (inBounds(nr, nc) && !state.board[nr][nc]) {
-                        res.push({ r: nr, c: nc, kind: 'defense-move' });
-                    }
+                    if (inBounds(nr, nc) && !state.board[nr][nc]) res.push({ r: nr, c: nc, kind: 'defense-move' });
                 }
                 for (const [nr, nc] of [[r + dir, c], [r + dir, c - 1], [r + dir, c + 1]]) {
-                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
-                        res.push({ r: nr, c: nc, kind: 'attack' });
-                    }
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
                 }
                 break;
             }
@@ -1068,14 +1440,10 @@
                 if (inBounds(r1, c) && !state.board[r1][c]) {
                     res.push({ r: r1, c, kind: 'move' });
                     const r2 = r + dir * 2;
-                    if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && inBounds(r2, c) && !state.board[r2][c]) {
-                        res.push({ r: r2, c, kind: 'move' });
-                    }
+                    if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && inBounds(r2, c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
                 }
                 for (const [nr, nc] of [[r1, c], [r1, c - 1], [r1, c + 1]]) {
-                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
-                        res.push({ r: nr, c: nc, kind: 'attack' });
-                    }
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
                 }
                 break;
             }
@@ -1086,9 +1454,7 @@
                 }
                 for (const [dr, dc] of all8) {
                     const nr = r + dr, nc = c + dc;
-                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
-                        res.push({ r: nr, c: nc, kind: 'attack' });
-                    }
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
                 }
                 break;
             }
@@ -1099,20 +1465,13 @@
                         res.push({ r: r1, c, kind: 'move' });
                         const r2 = r + dir * 2;
                         if (inBounds(r2, c)) {
-                            if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && !state.board[r2][c]) {
-                                res.push({ r: r2, c, kind: 'move' });
-                            } else if (state.board[r2][c] && state.board[r2][c].team === enemy) {
-                                res.push({ r: r2, c, kind: 'attack' });
-                            }
+                            if (!p.hasMoved && !enemyDef.has(r1 + ',' + c) && !state.board[r2][c]) res.push({ r: r2, c, kind: 'move' });
+                            else if (state.board[r2][c] && state.board[r2][c].team === enemy) res.push({ r: r2, c, kind: 'attack' });
                         }
-                    } else if (state.board[r1][c].team === enemy) {
-                        res.push({ r: r1, c, kind: 'attack' });
-                    }
+                    } else if (state.board[r1][c].team === enemy) res.push({ r: r1, c, kind: 'attack' });
                 }
                 for (const [nr, nc] of [[r1, c - 1], [r1, c + 1]]) {
-                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
-                        res.push({ r: nr, c: nc, kind: 'attack' });
-                    }
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
                 }
                 break;
             }
@@ -1123,16 +1482,11 @@
                 }
                 for (const [dr, dc] of all8) {
                     const nr = r + dr, nc = c + dc;
-                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) {
-                        res.push({ r: nr, c: nc, kind: 'attack' });
-                    }
+                    if (inBounds(nr, nc) && state.board[nr][nc] && state.board[nr][nc].team === enemy) res.push({ r: nr, c: nc, kind: 'attack' });
                 }
                 for (const [dr, dc] of ortho) {
-                    const r1 = r + dr, c1 = c + dc;
-                    const r2 = r + dr * 2, c2 = c + dc * 2;
-                    if (inBounds(r2, c2) && !state.board[r1][c1] && state.board[r2][c2] && state.board[r2][c2].team === enemy) {
-                        res.push({ r: r2, c: c2, kind: 'attack' });
-                    }
+                    const r1 = r + dr, c1 = c + dc, r2 = r + dr * 2, c2 = c + dc * 2;
+                    if (inBounds(r2, c2) && !state.board[r1][c1] && state.board[r2][c2] && state.board[r2][c2].team === enemy) res.push({ r: r2, c: c2, kind: 'attack' });
                 }
                 break;
             }
@@ -1140,7 +1494,6 @@
         return res;
     }
 
-    // ==================== تنفيذ الحركة والترقية ====================
     function executeMove(fr, fc, act) {
         const piece = state.board[fr][fc];
         if (!piece) return;
@@ -1177,17 +1530,18 @@
 
         if (capturedLeader && state.mode !== 'test') {
             state.gameOver = true;
+            recordMatchOutcome(piece.team);
             renderAll();
             document.getElementById('victory-title').textContent = `فاز ${actorName}!`;
             document.getElementById('victory-desc').textContent = 'تم أسر قائد الخصم.';
             document.getElementById('victory-modal').classList.add('show');
-            syncOnline();
+            syncRoomState();
             return;
         }
 
         state.turn = state.turn === 0 ? 1 : 0;
         renderAll();
-        syncOnline();
+        syncRoomState();
         scheduleBot();
     }
 
@@ -1205,21 +1559,12 @@
 
     function onCellClick(r, c) {
         state.inspected = { r, c };
-
         if (state.mode === 'test') {
-            if (state.testTool === 'delete') {
-                removeAt(r, c);
-                return;
-            }
+            if (state.testTool === 'delete') { removeAt(r, c); return; }
             if (state.testTool === 'place') {
                 const type = document.getElementById('test-piece-type').value;
                 const team = parseInt(document.getElementById('test-team').value, 10);
-                state.board[r][c] = {
-                    type,
-                    team,
-                    promoted: type === 'swordsman' || type === 'knight',
-                    hasMoved: false
-                };
+                state.board[r][c] = { type, team, promoted: type === 'swordsman' || type === 'knight', hasMoved: false };
                 pushLog(`🧪 أضاف ${PIECE_META[type].label} في ${coordLabel(r, c)}`);
                 renderAll();
                 return;
@@ -1232,23 +1577,17 @@
                 }
             }
         }
-
         if (state.gameOver || state.botThinking) return;
         if (state.mode === 'pve' && state.turn !== state.humanTeam) return;
         if (state.mode === 'online') {
-            if (!state.roomCode) return toast('أنشئ غرفة أو انضم لغرفة أولاً');
-            if (!state.onlineConnected) return toast('بانتظار انضمام الخصم');
+            if (!state.roomCode) return toast('أنشئ غرفة أو اختر غرفة من القائمة');
+            if (!state.onlineConnected) return toast('بانتظار انضمام اللاعب الثاني');
             if (state.turn !== state.onlineRole) return toast('ليس دورك الآن');
         }
-
         if (state.selected) {
             const found = state.actions.find(a => a.r === r && a.c === c);
-            if (found) {
-                executeMove(state.selected.r, state.selected.c, found);
-                return;
-            }
+            if (found) { executeMove(state.selected.r, state.selected.c, found); return; }
         }
-
         const cellPiece = state.board[r][c];
         if (cellPiece && cellPiece.team === state.turn) {
             state.selected = { r, c };
@@ -1260,7 +1599,6 @@
         renderAll();
     }
 
-    // ==================== الذكاء الاصطناعي ====================
     function allMovesFor(team) {
         const list = [];
         for (let r = 0; r < 10; r++) {
@@ -1275,16 +1613,15 @@
     }
 
     function evalBoard(team) {
-        let score = 0;
+        let s = 0;
         for (let r = 0; r < 10; r++) {
             for (let c = 0; c < 10; c++) {
                 const p = state.board[r][c];
                 if (!p) continue;
-                const v = PIECE_META[p.type].value;
-                score += p.team === team ? v : -v;
+                s += p.team === team ? PIECE_META[p.type].value : -PIECE_META[p.type].value;
             }
         }
-        return score;
+        return s;
     }
 
     function scheduleBot() {
@@ -1296,13 +1633,15 @@
         }
         state.botThinking = true;
         document.getElementById('bot-badge').classList.add('show');
-
         botTimer = setTimeout(() => {
             try {
                 const botTeam = state.turn;
                 const moves = allMovesFor(botTeam);
-                if (!moves.length) return;
-
+                if (!moves.length) {
+                    state.botThinking = false;
+                    document.getElementById('bot-badge').classList.remove('show');
+                    return;
+                }
                 let chosen = moves[Math.floor(Math.random() * moves.length)];
                 if (state.botDiff !== 'easy') {
                     let best = -Infinity;
@@ -1312,10 +1651,8 @@
                         state.board[m.act.r][m.act.c] = src;
                         state.board[m.fr][m.fc] = null;
                         let sc = evalBoard(botTeam) + (dst ? PIECE_META[dst.type].value * 0.4 : 0);
-                        if (state.botDiff === 'hard') {
-                            const opp = allMovesFor(botTeam === 0 ? 1 : 0);
-                            const threat = opp.some(om => om.act.r === m.act.r && om.act.c === m.act.c);
-                            if (threat) sc -= PIECE_META[src.type].value * 0.5;
+                        if (state.botDiff === 'hard' && allMovesFor(botTeam === 0 ? 1 : 0).some(om => om.act.r === m.act.r && om.act.c === m.act.c)) {
+                            sc -= PIECE_META[src.type].value * 0.5;
                         }
                         state.board[m.fr][m.fc] = src;
                         state.board[m.act.r][m.act.c] = dst;
@@ -1333,12 +1670,11 @@
         }, 220);
     }
 
-    // ==================== Firebase Firestore غير معطّل ====================
     async function initFirebaseSafe() {
         if (typeof window.__firebase_config === 'undefined' || !window.__firebase_config) return null;
         try {
             const cfg = JSON.parse(window.__firebase_config);
-            const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot }] = await Promise.all([
+            const [{ initializeApp }, { getAuth, signInAnonymously }, { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot }] = await Promise.all([
                 import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
                 import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
                 import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
@@ -1348,53 +1684,472 @@
             const cred = await signInAnonymously(auth);
             const db = getFirestore(app);
             const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'qaswara-game';
-            firestoreApi = { db, uid: cred.user.uid, appId, doc, setDoc, getDoc, updateDoc, onSnapshot };
+            firestoreApi = { db, uid: cred.user.uid, appId, doc, setDoc, getDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot };
+            state.usingLocalLobby = false;
+            document.getElementById('online-backend-label').textContent = 'Firebase Firestore';
             return firestoreApi;
-        } catch (err) {
+        } catch (e) {
+            state.usingLocalLobby = true;
+            document.getElementById('online-backend-label').textContent = 'محلي/تجريبي';
             return null;
         }
     }
 
-    async function syncOnline() {
-        if (state.mode !== 'online' || !state.roomCode || !firestoreApi) return;
-        try {
-            const { db, appId, doc, updateDoc } = firestoreApi;
-            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode);
-            await updateDoc(ref, {
-                boardJson: JSON.stringify(state.board),
-                turn: state.turn,
-                lastMove: state.lastMove,
-                captured: JSON.stringify(state.captured),
-                logs: state.logs.slice(0, 40),
-                gameOver: state.gameOver
-            });
-        } catch (e) {}
+    async function fetchRoomRecord(code) {
+        const clean = (code || '').trim().toUpperCase();
+        if (!clean) return null;
+        const api = firestoreApi || await initFirebaseSafe();
+        if (api) {
+            try {
+                const snap = await api.getDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', clean));
+                if (snap.exists()) {
+                    const data = { code: clean, ...snap.data() };
+                    if (isRoomStale(data)) return null;
+                    return data;
+                }
+            } catch (e) {}
+        }
+        const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+        const localRoom = localRooms[clean];
+        if (!localRoom || isRoomStale(localRoom)) return null;
+        return { code: clean, ...localRoom };
     }
 
-    function subscribeRoom(code) {
-        if (!firestoreApi) return;
-        if (roomUnsub) roomUnsub();
-        const { db, appId, doc, onSnapshot } = firestoreApi;
-        const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
-        roomUnsub = onSnapshot(ref, (snap) => {
-            if (!snap.exists()) return;
-            const d = snap.data();
-            state.onlineConnected = Boolean(d.p2Uid);
-            document.getElementById('room-state-display').textContent = state.onlineConnected ? 'متصل' : 'بانتظار الخصم';
-            document.getElementById('online-badge').classList.add('show');
-            if (d.boardJson) state.board = JSON.parse(d.boardJson);
-            state.turn = d.turn != null ? d.turn : 0;
-            state.lastMove = d.lastMove || null;
-            if (d.captured) state.captured = JSON.parse(d.captured);
-            state.logs = d.logs || [];
-            state.gameOver = Boolean(d.gameOver);
-            state.selected = null;
-            state.actions = [];
-            renderAll();
+    function cleanupStaleLocalRooms() {
+        const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+        let changed = false;
+        for (const [code, r] of Object.entries(localRooms)) {
+            if (isRoomStale(r)) {
+                delete localRooms[code];
+                changed = true;
+            }
+        }
+        if (changed) writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+    }
+
+    async function verifyActiveSessionOnLoad() {
+        const session = readActiveSession();
+        if (!session) return;
+        const room = await fetchRoomRecord(session.roomCode);
+        if (!room) {
+            writeActiveSession(null);
+            return;
+        }
+        const isHost = room.hostId === playerId || room.p1Id === playerId;
+        const isGuest = room.p2Id === playerId;
+        if (!isHost && !isGuest) {
+            writeActiveSession(null);
+            return;
+        }
+        state.roomCode = room.code;
+        state.roomVisibility = room.visibility || 'public';
+        state.onlineRole = isHost ? 0 : 1;
+        state.onlineConnected = Boolean(room.p2Id);
+        syncRoomBannerUi();
+    }
+
+    function syncRoomBannerUi() {
+        const session = readActiveSession();
+        const activeCode = state.roomCode || (session && session.roomCode) || null;
+        const createPubBtn = document.getElementById('create-public-room-btn');
+        const createPrvBtn = document.getElementById('create-private-room-btn');
+        const joinBtn = document.getElementById('join-room-btn');
+        const statusBox = document.getElementById('room-status-box');
+        const privBox = document.getElementById('private-code-box');
+
+        if (!activeCode) {
+            statusBox.style.display = 'none';
+            privBox.style.display = 'none';
+            createPubBtn.disabled = false;
+            createPrvBtn.disabled = false;
+            joinBtn.disabled = false;
+            return;
+        }
+
+        const vis = state.roomVisibility || (session && session.visibility) || 'public';
+        const role = state.roomCode ? state.onlineRole : (session ? session.role : 0);
+        document.getElementById('room-code-display').textContent = activeCode;
+        document.getElementById('room-vis-display').textContent = vis === 'private' ? 'خاصة' : 'عامة';
+        document.getElementById('room-state-display').textContent = state.onlineConnected
+            ? 'متصل (بدأت المباراة)'
+            : (role === 0 ? 'غرفتك النشطة • بانتظار الخصم' : 'منضم للغرفة');
+        statusBox.style.display = 'block';
+
+        if (vis === 'private' && role === 0) {
+            document.getElementById('private-code-value').textContent = activeCode;
+            privBox.style.display = 'block';
+        } else {
+            privBox.style.display = 'none';
+        }
+
+        createPubBtn.disabled = true;
+        createPrvBtn.disabled = true;
+        joinBtn.disabled = true;
+    }
+
+    function computeLocalOnlineCount() {
+        const now = Date.now();
+        const map = readLocalJson(LOCAL_PRESENCE_KEY, {});
+        map[playerId] = { playerId, name: myDisplayName(), ts: now };
+        const fresh = {};
+        let count = 0;
+        for (const [k, v] of Object.entries(map)) {
+            if (v && now - v.ts < 45000) { fresh[k] = v; count++; }
+        }
+        writeLocalJson(LOCAL_PRESENCE_KEY, fresh);
+        return Math.max(1, count);
+    }
+
+    async function sendHeartbeat() {
+        const now = Date.now();
+        if (firestoreApi) {
+            try {
+                const { db, appId, doc, setDoc } = firestoreApi;
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'presence', playerId), {
+                    playerId, name: myDisplayName(), lastSeen: now
+                }, { merge: true });
+                return;
+            } catch (e) {}
+        }
+        state.onlineCount = computeLocalOnlineCount();
+        renderLobbyUi();
+    }
+
+    function startPresenceAndLobbyListeners() {
+        clearInterval(heartbeatTimer);
+        sendHeartbeat();
+        heartbeatTimer = setInterval(sendHeartbeat, 15000);
+
+        if (firestoreApi) {
+            const { db, appId, collection, query, where, onSnapshot } = firestoreApi;
+            if (presenceUnsub) presenceUnsub();
+            presenceUnsub = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'presence'), (snap) => {
+                let c = 0;
+                snap.forEach((d) => {
+                    const data = d.data();
+                    if (data && Date.now() - (data.lastSeen || 0) < 45000) c++;
+                });
+                state.onlineCount = Math.max(1, c);
+                renderLobbyUi();
+            }, () => {});
+
+            if (roomsUnsub) roomsUnsub();
+            const q = query(collection(db, 'artifacts', appId, 'public', 'data', 'rooms'), where('visibility', '==', 'public'));
+            roomsUnsub = onSnapshot(q, (snap) => {
+                const list = [];
+                snap.forEach((d) => {
+                    const r = d.data();
+                    if (r && !isRoomStale(r)) list.push({ code: d.id, ...r });
+                });
+                state.publicRooms = list;
+                renderLobbyUi();
+            }, () => refreshLocalRooms());
+        } else {
+            refreshLocalRooms();
+            if (lobbyChannel) {
+                lobbyChannel.onmessage = (ev) => {
+                    if (!ev.data) return;
+                    if (ev.data.type === 'lobby_update') refreshLocalRooms();
+                    if (ev.data.type === 'room_state' && ev.data.code === state.roomCode) applyRemoteRoomData(ev.data.room);
+                };
+            }
+        }
+    }
+
+    function refreshLocalRooms() {
+        cleanupStaleLocalRooms();
+        const rooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+        state.publicRooms = Object.entries(rooms)
+            .filter(([, r]) => r && r.visibility === 'public' && !isRoomStale(r))
+            .map(([code, r]) => ({ code, ...r }));
+        state.onlineCount = computeLocalOnlineCount();
+        renderLobbyUi();
+        syncRoomBannerUi();
+    }
+
+    function renderLobbyUi() {
+        document.getElementById('online-count-chip').textContent = `🟢 ${state.onlineCount} أونلاين`;
+        const box = document.getElementById('public-rooms-list');
+        const session = readActiveSession();
+        const myActiveCode = state.roomCode || (session && session.roomCode) || '';
+
+        if (!state.publicRooms.length) {
+            box.innerHTML = '<div class="room-sub" style="text-align:center;padding:8px;">لا توجد غرف عامة مفتوحة حالياً</div>';
+            return;
+        }
+        box.innerHTML = state.publicRooms.map((r) => {
+            const isOwnRoom = r.hostId === playerId || r.p1Id === playerId || r.code === myActiveCode;
+            const isFull = Boolean(r.p2Id) && r.p2Id !== playerId;
+            let btnLabel = 'دخول';
+            let btnClass = 'btn-emerald';
+            let disabled = false;
+
+            if (isOwnRoom) {
+                btnLabel = 'غرفتك';
+                btnClass = 'btn-ghost';
+                disabled = true;
+            } else if (myActiveCode) {
+                btnLabel = 'لديك غرفة';
+                btnClass = 'btn-ghost';
+                disabled = true;
+            } else if (isFull) {
+                btnLabel = 'ممتلئة';
+                btnClass = 'btn-ghost room-full';
+                disabled = true;
+            }
+
+            return `
+                <div class="room-row">
+                    <div>
+                        <div class="room-title">${r.hostName || r.hostId || r.code}</div>
+                        <div class="room-sub">${r.code} • ${isOwnRoom ? 'أنت المضيف' : (isFull ? 'ممتلئة' : 'بانتظار لاعب')}</div>
+                    </div>
+                    <button class="btn ${btnClass}" ${disabled ? 'disabled' : ''} data-join-room="${r.code}">
+                        ${btnLabel}
+                    </button>
+                </div>
+            `;
+        }).join('');
+        box.querySelectorAll('[data-join-room]').forEach((btn) => {
+            btn.addEventListener('click', () => joinRoomByCode(btn.getAttribute('data-join-room')));
         });
     }
 
-    // ==================== سيناريوهات وضع الاختبار ====================
+    function applyRemoteRoomData(d) {
+        if (!d) return;
+        state.onlineConnected = Boolean(d.p2Id);
+        document.getElementById('room-state-display').textContent = state.onlineConnected ? 'متصل (بدأت المباراة)' : 'بانتظار الخصم';
+        document.getElementById('online-badge').classList.add('show');
+        if (d.boardJson) state.board = JSON.parse(d.boardJson);
+        state.turn = d.turn != null ? d.turn : 0;
+        state.lastMove = d.lastMove || null;
+        if (d.captured) state.captured = JSON.parse(d.captured);
+        state.logs = d.logs || [];
+        state.gameOver = Boolean(d.gameOver);
+        state.selected = null;
+        state.actions = [];
+        renderAll();
+    }
+
+    function subscribeRoom(code) {
+        if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+        if (firestoreApi) {
+            const { db, appId, doc, onSnapshot } = firestoreApi;
+            const ref = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', code);
+            roomUnsub = onSnapshot(ref, (snap) => { if (snap.exists()) applyRemoteRoomData(snap.data()); });
+        }
+    }
+
+    async function createRoom(visibility) {
+        await verifyActiveSessionOnLoad();
+        const existing = readActiveSession() || (state.roomCode ? { roomCode: state.roomCode, role: state.onlineRole } : null);
+        if (existing && existing.roomCode) {
+            syncRoomBannerUi();
+            return toast(`لديك غرفة نشطة (${existing.roomCode}). غادرها أو أغلقها أولاً.`);
+        }
+
+        const isPrivate = visibility === 'private';
+        const code = (isPrivate ? 'PRV-' : 'PUB-') + Math.floor(1000 + Math.random() * 9000);
+        state.board = startingBoard();
+        state.turn = 0;
+        state.captured = [[], []];
+        state.logs = [`غرفة ${isPrivate ? 'خاصة' : 'عامة'} أنشأها ${myDisplayName()}`];
+        state.gameOver = false;
+        state.selected = null;
+        state.actions = [];
+        state.roomCode = code;
+        state.roomVisibility = visibility;
+        state.onlineRole = 0;
+        state.onlineConnected = false;
+
+        const roomDoc = {
+            visibility,
+            hostId: playerId,
+            hostName: myDisplayName(),
+            p1Id: playerId,
+            p2Id: null,
+            boardJson: JSON.stringify(state.board),
+            turn: 0,
+            lastMove: null,
+            captured: JSON.stringify(state.captured),
+            logs: state.logs,
+            gameOver: false,
+            updatedAt: Date.now()
+        };
+
+        let createdRemote = false;
+        const api = firestoreApi || await initFirebaseSafe();
+        if (api) {
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    await api.setDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code), roomDoc);
+                    createdRemote = true;
+                    break;
+                } catch (e) {}
+            }
+        }
+
+        const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+        localRooms[code] = roomDoc;
+        writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+        writeActiveSession({ roomCode: code, visibility, role: 0 });
+        if (lobbyChannel) lobbyChannel.postMessage({ type: 'lobby_update' });
+
+        document.getElementById('online-badge').classList.add('show');
+        syncRoomBannerUi();
+        subscribeRoom(code);
+        refreshLocalRooms();
+        renderAll();
+        toast(createdRemote ? `تم إنشاء الغرفة: ${code}` : `تم إنشاء الغرفة محلياً: ${code}`);
+    }
+
+    async function joinRoomByCode(code) {
+        const clean = (code || '').trim().toUpperCase();
+        if (!clean) return toast('أدخل كود الغرفة');
+
+        await verifyActiveSessionOnLoad();
+        const other = hasOtherActiveRoom(clean);
+        if (other) {
+            syncRoomBannerUi();
+            return toast(`أنت مرتبط بالغرفة ${other.roomCode}. غادرها أولاً.`);
+        }
+
+        const room = await fetchRoomRecord(clean);
+        if (!room) return toast('الغرفة غير موجودة أو منتهية');
+
+        if (room.hostId === playerId || room.p1Id === playerId) {
+            state.roomCode = clean;
+            state.roomVisibility = room.visibility || 'public';
+            state.onlineRole = 0;
+            writeActiveSession({ roomCode: clean, visibility: state.roomVisibility, role: 0 });
+            applyRemoteRoomData(room);
+            subscribeRoom(clean);
+            syncRoomBannerUi();
+            return toast('هذه غرفتك بالفعل؛ لا يمكنك الدخول كضيف.');
+        }
+
+        if (room.p2Id && room.p2Id !== playerId) {
+            return toast('الغرفة ممتلئة بالفعل');
+        }
+
+        const updatedRoom = { ...room, p2Id: playerId, updatedAt: Date.now() };
+        const api = firestoreApi || await initFirebaseSafe();
+        if (api) {
+            try {
+                await api.updateDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', clean), {
+                    p2Id: playerId,
+                    updatedAt: updatedRoom.updatedAt
+                });
+            } catch (e) {}
+        }
+
+        const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+        localRooms[clean] = updatedRoom;
+        writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+
+        state.roomCode = clean;
+        state.roomVisibility = room.visibility || 'public';
+        state.onlineRole = 1;
+        writeActiveSession({ roomCode: clean, visibility: state.roomVisibility, role: 1 });
+
+        applyRemoteRoomData(updatedRoom);
+        subscribeRoom(clean);
+        syncRoomBannerUi();
+        if (lobbyChannel) lobbyChannel.postMessage({ type: 'lobby_update' });
+        toast(`تم الانضمام إلى ${clean}`);
+    }
+
+    async function reenterActiveRoom() {
+        const session = readActiveSession();
+        const code = state.roomCode || (session && session.roomCode);
+        if (!code) return toast('لا توجد غرفة نشطة');
+        const room = await fetchRoomRecord(code);
+        if (!room) {
+            writeActiveSession(null);
+            state.roomCode = null;
+            syncRoomBannerUi();
+            return toast('الغرفة انتهت أو أُغلقت');
+        }
+        state.roomCode = code;
+        state.roomVisibility = room.visibility || 'public';
+        state.onlineRole = (room.hostId === playerId || room.p1Id === playerId) ? 0 : 1;
+        document.getElementById('online-badge').classList.add('show');
+        applyRemoteRoomData(room);
+        subscribeRoom(code);
+        syncRoomBannerUi();
+        toast(`تمت إعادة الدخول إلى ${code}`);
+    }
+
+    async function syncRoomState() {
+        if (state.mode !== 'online' || !state.roomCode) return;
+        const payload = {
+            boardJson: JSON.stringify(state.board),
+            turn: state.turn,
+            lastMove: state.lastMove,
+            captured: JSON.stringify(state.captured),
+            logs: state.logs.slice(0, 40),
+            gameOver: state.gameOver,
+            updatedAt: Date.now()
+        };
+        const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+        if (localRooms[state.roomCode]) {
+            localRooms[state.roomCode] = { ...localRooms[state.roomCode], ...payload };
+            writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+        }
+        if (lobbyChannel) lobbyChannel.postMessage({ type: 'room_state', code: state.roomCode, room: localRooms[state.roomCode] || payload });
+
+        if (firestoreApi) {
+            try {
+                const { db, appId, doc, updateDoc } = firestoreApi;
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomCode), payload);
+            } catch (e) {}
+        }
+    }
+
+    async function leaveRoom() {
+        const code = state.roomCode || (readActiveSession() && readActiveSession().roomCode);
+        if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+
+        if (code) {
+            const localRooms = readLocalJson(LOCAL_ROOMS_KEY, {});
+            const localRoom = localRooms[code];
+            const isHost = state.onlineRole === 0 || (localRoom && (localRoom.hostId === playerId || localRoom.p1Id === playerId));
+
+            if (isHost) {
+                delete localRooms[code];
+                writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+                if (firestoreApi) {
+                    try {
+                        await firestoreApi.deleteDoc(firestoreApi.doc(firestoreApi.db, 'artifacts', firestoreApi.appId, 'public', 'data', 'rooms', code));
+                    } catch (e) {}
+                }
+            } else if (localRoom) {
+                localRoom.p2Id = null;
+                localRoom.updatedAt = Date.now();
+                localRooms[code] = localRoom;
+                writeLocalJson(LOCAL_ROOMS_KEY, localRooms);
+                if (firestoreApi) {
+                    try {
+                        await firestoreApi.updateDoc(firestoreApi.doc(firestoreApi.db, 'artifacts', firestoreApi.appId, 'public', 'data', 'rooms', code), {
+                            p2Id: null,
+                            updatedAt: localRoom.updatedAt
+                        });
+                    } catch (e) {}
+                }
+            }
+            if (lobbyChannel) lobbyChannel.postMessage({ type: 'lobby_update' });
+        }
+
+        writeActiveSession(null);
+        state.roomCode = null;
+        state.onlineRole = 0;
+        state.onlineConnected = false;
+        document.getElementById('online-badge').classList.remove('show');
+        syncRoomBannerUi();
+        refreshLocalRooms();
+        toast('تمت مغادرة / إغلاق الغرفة');
+    }
+
     function loadScenario(key) {
         state.board = emptyBoard();
         state.gameOver = false;
@@ -1423,7 +2178,6 @@
         renderAll();
     }
 
-    // ==================== الرسم ====================
     function buildLabels() {
         const rl = document.getElementById('row-labels');
         const cl = document.getElementById('col-labels');
@@ -1444,7 +2198,6 @@
     function renderBoard() {
         const boardEl = document.getElementById('board');
         boardEl.innerHTML = '';
-
         const defSet = new Set();
         if (state.selected) {
             const sp = state.board[state.selected.r][state.selected.c];
@@ -1455,40 +2208,37 @@
                 }
             }
         }
-
         for (let r = 0; r < 10; r++) {
             for (let c = 0; c < 10; c++) {
                 const cell = document.createElement('div');
                 cell.className = 'cell ' + ((r + c) % 2 === 0 ? 'cell-light' : 'cell-dark');
-
                 if (state.lastMove && ((state.lastMove.fr === r && state.lastMove.fc === c) || (state.lastMove.tr === r && state.lastMove.tc === c))) {
                     cell.classList.add('hl-last-move');
                 }
                 if (state.selected && state.selected.r === r && state.selected.c === c) {
                     cell.classList.add('hl-selected');
                 }
-                if (defSet.has(r + ',' + c)) cell.classList.add('hl-defense');
-
+                if (defSet.has(r + ',' + c)) {
+                    cell.classList.add('hl-defense');
+                }
                 const act = state.actions.find(a => a.r === r && a.c === c);
                 if (act) {
-                    if (act.kind === 'attack') cell.classList.add('hl-attack');
-                    else if (act.kind === 'defense-move') cell.classList.add('hl-defense-move');
-                    else cell.classList.add('hl-move');
+                    cell.classList.add(act.kind === 'attack' ? 'hl-attack' : act.kind === 'defense-move' ? 'hl-defense-move' : 'hl-move');
                 }
-
                 const p = state.board[r][c];
                 if (p) {
                     const meta = PIECE_META[p.type] || { label: p.type, icon: '●' };
                     const pDiv = document.createElement('div');
                     pDiv.className = `piece piece-p${p.team}` + (p.promoted ? ' piece-promoted' : '');
-                    const badge = p.promoted ? '<span class="piece-badge">★</span>' : '';
-                    pDiv.innerHTML = `${badge}<span class="piece-icon">${meta.icon}</span><span class="piece-name">${meta.label}</span>`;
+                    pDiv.innerHTML = `${p.promoted ? '<span class="piece-badge">★</span>' : ''}<span class="piece-icon">${meta.icon}</span><span class="piece-name">${meta.label}</span>`;
                     cell.appendChild(pDiv);
                 }
-
                 cell.addEventListener('click', () => onCellClick(r, c));
                 cell.addEventListener('contextmenu', (e) => {
-                    if (state.mode === 'test') { e.preventDefault(); removeAt(r, c); }
+                    if (state.mode === 'test') {
+                        e.preventDefault();
+                        removeAt(r, c);
+                    }
                 });
                 boardEl.appendChild(cell);
             }
@@ -1496,28 +2246,24 @@
     }
 
     function renderLogs() {
-        const el = document.getElementById('move-log');
-        el.innerHTML = state.logs.map(m => `<div class="log-item">${m}</div>`).join('');
+        document.getElementById('move-log').innerHTML = state.logs.map(m => `<div class="log-item">${m}</div>`).join('');
     }
 
     function renderAll() {
         renderBoard();
-        document.getElementById('turn-text').textContent = state.gameOver ? 'انتهت اللعبة' : `دور ${teamName(state.turn)}`;
+        updateIdentityUi();
         document.getElementById('turn-dot').style.background = state.turn === 0 ? '#fbbf24' : '#ef4444';
         document.getElementById('test-badge').classList.toggle('show', state.mode === 'test');
-
         const c0 = state.captured[0], c1 = state.captured[1];
         document.getElementById('cap-total').textContent = String(c0.length + c1.length);
         document.getElementById('cap-0').innerHTML = c0.length ? c0.map(t => `<span class="cap-chip">${PIECE_META[t].icon} ${PIECE_META[t].label}</span>`).join('') : 'لا يوجد';
         document.getElementById('cap-1').innerHTML = c1.length ? c1.map(t => `<span class="cap-chip">${PIECE_META[t].icon} ${PIECE_META[t].label}</span>`).join('') : 'لا يوجد';
-
         const insp = document.getElementById('inspector-box');
         if (state.inspected) {
-            const { r, c } = state.inspected;
-            const p = state.board[r][c];
+            const p = state.board[state.inspected.r][state.inspected.c];
             insp.textContent = p
-                ? `${coordLabel(r, c)} • ${PIECE_META[p.type].label} (فريق ${p.team}) • ${p.promoted ? 'مُرقّى' : 'أساسي'}`
-                : `${coordLabel(r, c)} • فارغ`;
+                ? `${coordLabel(state.inspected.r, state.inspected.c)} • ${PIECE_META[p.type].label} (فريق ${p.team}) • ${p.promoted ? 'مُرقّى' : 'أساسي'}`
+                : `${coordLabel(state.inspected.r, state.inspected.c)} • فارغ`;
         }
     }
 
@@ -1534,8 +2280,7 @@
         document.getElementById('victory-modal').classList.remove('show');
 
         for (const id of ['tab-pvp', 'tab-pve', 'tab-online', 'tab-test']) {
-            const btn = document.getElementById(id);
-            btn.className = 'btn ' + (id === 'tab-' + mode ? 'btn-active-tab' : 'btn-ghost');
+            document.getElementById(id).className = 'btn ' + (id === 'tab-' + mode ? 'btn-active-tab' : 'btn-ghost');
         }
         document.getElementById('panel-pve').classList.toggle('show', mode === 'pve');
         document.getElementById('panel-online').classList.toggle('show', mode === 'online');
@@ -1552,16 +2297,34 @@
         state.turn = 0;
         renderLogs();
         renderAll();
+        if (mode === 'online') startPresenceAndLobbyListeners();
         scheduleBot();
     }
 
-    // ==================== ربط الأحداث ====================
     function bindEvents() {
         document.getElementById('dismiss-error-btn').addEventListener('click', () => document.getElementById('error-banner').classList.remove('show'));
         document.getElementById('restart-btn').addEventListener('click', () => setMode(state.mode));
         document.getElementById('play-again-btn').addEventListener('click', () => setMode(state.mode));
         document.getElementById('toggle-rules-btn').addEventListener('click', () => document.getElementById('rules-modal').classList.add('show'));
         document.getElementById('close-rules-btn').addEventListener('click', () => document.getElementById('rules-modal').classList.remove('show'));
+
+        document.getElementById('open-account-btn').addEventListener('click', openAccountModal);
+        document.getElementById('close-account-btn').addEventListener('click', closeAccountModal);
+        document.getElementById('auth-tab-login').addEventListener('click', () => setAuthTab('login'));
+        document.getElementById('auth-tab-register').addEventListener('click', () => setAuthTab('register'));
+        document.getElementById('login-submit-btn').addEventListener('click', handleLoginAccount);
+        document.getElementById('register-submit-btn').addEventListener('click', handleRegisterAccount);
+        document.getElementById('guest-continue-btn').addEventListener('click', () => {
+            handleSignOutAccount();
+            closeAccountModal();
+        });
+        document.getElementById('acc-save-name-btn').addEventListener('click', handleSaveDisplayName);
+        document.getElementById('acc-switch-btn').addEventListener('click', () => {
+            authForceFormsView = true;
+            setAuthTab('login');
+            renderAccountModalUi();
+        });
+        document.getElementById('acc-logout-btn').addEventListener('click', handleSignOutAccount);
 
         document.getElementById('tab-pvp').addEventListener('click', () => setMode('pvp'));
         document.getElementById('tab-pve').addEventListener('click', () => setMode('pve'));
@@ -1571,8 +2334,24 @@
         document.getElementById('bot-diff').addEventListener('change', (e) => { state.botDiff = e.target.value; });
         document.getElementById('human-team').addEventListener('change', (e) => { state.humanTeam = parseInt(e.target.value, 10); setMode('pve'); });
 
-        document.getElementById('p1-name').addEventListener('input', renderAll);
+        document.getElementById('p1-name').addEventListener('input', () => { renderAll(); sendHeartbeat(); });
         document.getElementById('p2-name').addEventListener('input', renderAll);
+
+        document.getElementById('create-public-room-btn').addEventListener('click', () => createRoom('public'));
+        document.getElementById('create-private-room-btn').addEventListener('click', () => createRoom('private'));
+        document.getElementById('refresh-rooms-btn').addEventListener('click', () => { refreshLocalRooms(); sendHeartbeat(); toast('تم تحديث الغرف'); });
+        document.getElementById('join-room-btn').addEventListener('click', () => joinRoomByCode(document.getElementById('join-code-input').value));
+        document.getElementById('reenter-room-btn').addEventListener('click', reenterActiveRoom);
+        document.getElementById('leave-room-btn').addEventListener('click', leaveRoom);
+        document.getElementById('copy-private-code-btn').addEventListener('click', () => {
+            const code = document.getElementById('private-code-value').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = code;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); toast('تم نسخ الكود: ' + code); } catch (e) {}
+            document.body.removeChild(ta);
+        });
 
         const setTool = (t) => {
             state.testTool = t;
@@ -1596,76 +2375,52 @@
             state.actions = getLegalActions(state.selected.r, state.selected.c);
             renderAll();
         });
-        document.getElementById('test-switch-turn').addEventListener('click', () => {
-            state.turn = state.turn === 0 ? 1 : 0;
+        document.getElementById('test-switch-turn').addEventListener('click', () => { state.turn = state.turn === 0 ? 1 : 0; renderAll(); });
+        document.getElementById('ov-free-move').addEventListener('change', (e) => {
+            state.overrides.freeMove = e.target.checked;
+            if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c);
+            renderBoard();
+        });
+        document.getElementById('ov-free-capture').addEventListener('change', (e) => {
+            state.overrides.freeCapture = e.target.checked;
+            if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c);
+            renderBoard();
+        });
+        document.getElementById('ov-instant-capture').addEventListener('change', (e) => {
+            state.overrides.instantCapture = e.target.checked;
+        });
+        document.getElementById('test-clear-btn').addEventListener('click', () => {
+            state.board = emptyBoard();
+            state.selected = null;
+            state.actions = [];
             renderAll();
         });
-        document.getElementById('ov-free-move').addEventListener('change', (e) => { state.overrides.freeMove = e.target.checked; if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c); renderBoard(); });
-        document.getElementById('ov-free-capture').addEventListener('change', (e) => { state.overrides.freeCapture = e.target.checked; if (state.selected) state.actions = getLegalActions(state.selected.r, state.selected.c); renderBoard(); });
-        document.getElementById('ov-instant-capture').addEventListener('change', (e) => { state.overrides.instantCapture = e.target.checked; });
-
-        document.getElementById('test-clear-btn').addEventListener('click', () => { state.board = emptyBoard(); state.selected = null; state.actions = []; renderAll(); });
-        document.getElementById('test-reset-btn').addEventListener('click', () => { state.board = startingBoard(); state.selected = null; state.actions = []; renderAll(); });
-
+        document.getElementById('test-reset-btn').addEventListener('click', () => {
+            state.board = startingBoard();
+            state.selected = null;
+            state.actions = [];
+            renderAll();
+        });
         document.querySelectorAll('#scenario-buttons [data-scenario]').forEach(btn => {
             btn.addEventListener('click', () => loadScenario(btn.getAttribute('data-scenario')));
         });
-
-        document.getElementById('create-room-btn').addEventListener('click', async () => {
-            const api = firestoreApi || await initFirebaseSafe();
-            if (!api) return toast('إعدادات Firebase غير متوفرة في هذه البيئة');
-            const code = 'QAS-' + Math.floor(1000 + Math.random() * 9000);
-            state.board = startingBoard();
-            state.turn = 0;
-            state.roomCode = code;
-            state.onlineRole = 0;
-            await api.setDoc(api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code), {
-                p1Uid: api.uid, p2Uid: null, boardJson: JSON.stringify(state.board), turn: 0, gameOver: false, logs: [`غرفة ${code}`]
-            });
-            document.getElementById('room-code-display').textContent = code;
-            document.getElementById('room-status-box').style.display = 'block';
-            subscribeRoom(code);
-            toast('تم إنشاء الغرفة: ' + code);
-        });
-
-        document.getElementById('join-room-btn').addEventListener('click', async () => {
-            const api = firestoreApi || await initFirebaseSafe();
-            if (!api) return toast('إعدادات Firebase غير متوفرة في هذه البيئة');
-            const code = (document.getElementById('join-code-input').value || '').trim().toUpperCase();
-            if (!code) return toast('أدخل كود الغرفة');
-            const ref = api.doc(api.db, 'artifacts', api.appId, 'public', 'data', 'rooms', code);
-            const snap = await api.getDoc(ref);
-            if (!snap.exists()) return toast('الغرفة غير موجودة');
-            await api.updateDoc(ref, { p2Uid: api.uid });
-            state.roomCode = code;
-            state.onlineRole = 1;
-            document.getElementById('room-code-display').textContent = code;
-            document.getElementById('room-status-box').style.display = 'block';
-            subscribeRoom(code);
-            toast('تم الانضمام: ' + code);
-        });
-
-        document.getElementById('leave-room-btn').addEventListener('click', () => {
-            if (roomUnsub) roomUnsub();
-            roomUnsub = null;
-            state.roomCode = null;
-            state.onlineRole = 0;
-            state.onlineConnected = false;
-            document.getElementById('room-status-box').style.display = 'none';
-            document.getElementById('online-badge').classList.remove('show');
-        });
     }
 
-    // ==================== التشغيل الآمن ====================
     try {
         initPwaManifestAndIcons();
         bindPwaEvents();
         updateNetworkAndPwaBadges();
         buildLabels();
         bindEvents();
+        restoreAccountSessionOnLoad();
         setMode('pvp');
         initServiceWorkerSafe();
-        initFirebaseSafe();
+        initFirebaseSafe().then(async () => {
+            await initFirebaseAuthSafe();
+            await verifyActiveSessionOnLoad();
+            if (state.mode === 'online') startPresenceAndLobbyListeners();
+            else syncRoomBannerUi();
+        });
     } catch (err) {
         console.error(err);
         showError('تعذّر تشغيل اللعبة: ' + (err && err.message ? err.message : 'خطأ غير معروف'));
